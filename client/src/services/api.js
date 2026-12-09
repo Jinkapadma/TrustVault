@@ -268,4 +268,38 @@ export async function exportAuditLogsCsv(params = {}) {
   return response.data;
 }
 
+// Phase 5: Security Testing & Vulnerability Assessment APIs
+export async function fetchLatestSecurityScan() {
+  const response = await api.get('/security/reports/latest');
+  return response.data;
+}
+
+export async function fetchSecurityScanById(scanId) {
+  const response = await api.get(`/security/reports/${scanId}`);
+  return response.data;
+}
+
+export async function runSecurityAssessmentScan() {
+  const response = await requestWithCsrf((token) => ({
+    method: 'POST',
+    url: '/security/scan',
+    data: {},
+    headers: { 'X-CSRF-Token': token },
+  }));
+  return response.data;
+}
+
+export async function fetchSecurityReportMarkdown() {
+  const response = await api.get('/security/report-markdown');
+  return response.data;
+}
+
+export async function downloadSecurityReportMarkdown() {
+  const response = await api.get('/security/report-markdown', {
+    params: { download: 'true' },
+    responseType: 'blob',
+  });
+  return response.data;
+}
+
 export default api;

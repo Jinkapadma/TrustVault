@@ -9,6 +9,7 @@ import DocumentListCard from '../components/DocumentListCard';
 import SharedWithMeCard from '../components/SharedWithMeCard';
 import MySharesCard from '../components/MySharesCard';
 import AuditLogCard from '../components/AuditLogCard';
+import SecurityCenterCard from '../components/SecurityCenterCard';
 import SettingsCard from '../components/SettingsCard';
 import DocumentPreviewModal from '../components/DocumentPreviewModal';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
@@ -48,6 +49,10 @@ const PAGE_HEADERS = {
   'audit-log': {
     title: 'Audit Log',
     subtitle: 'Immutable record of authentication and document events',
+  },
+  'security-center': {
+    title: 'Security Center',
+    subtitle: 'Isolated security testing and G1-G5 gate verification',
   },
   settings: {
     title: 'Settings',
@@ -362,7 +367,7 @@ export default function DashboardPage({ user, onLoggedOut, onOpenAuditDocs }) {
 
         <div className="flex-1 overflow-y-auto">
           <main className="w-[94%] max-w-[1680px] mx-auto px-2 sm:px-4 lg:px-6 py-7 sm:py-9 flex flex-col gap-7">
-          {activeTab !== 'audit-log' && (
+          {activeTab !== 'audit-log' && activeTab !== 'security-center' && (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h1 className="text-[32px] sm:text-[36px] font-extrabold text-[#071F3B] tracking-tight leading-tight">
@@ -410,9 +415,9 @@ export default function DashboardPage({ user, onLoggedOut, onOpenAuditDocs }) {
           {activeTab === 'dashboard' && (
             <DashboardOverviewCard
               user={user}
-              totalDocuments={pagination.total}
-              sharedWithMeCount={sharedWithMePagination.total}
-              activeSharesCount={activeShareCount}
+              totalDocuments={isLoadingDocs ? null : pagination.total}
+              sharedWithMeCount={isLoadingSharedWithMe ? null : sharedWithMePagination.total}
+              activeSharesCount={isLoadingMyShares ? null : activeShareCount}
               storageInfo={storageInfo}
               onNavigate={handleTabChange}
             />
@@ -428,7 +433,7 @@ export default function DashboardPage({ user, onLoggedOut, onOpenAuditDocs }) {
                     loadDocuments(1, sortBy);
                   }}
                 />
-                <StorageUsageCard storageInfo={storageInfo} />
+                <StorageUsageCard storageInfo={storageInfo} isLoading={isLoadingDocs} />
               </div>
 
               {/* 4-Column Document Grid */}
@@ -502,6 +507,8 @@ export default function DashboardPage({ user, onLoggedOut, onOpenAuditDocs }) {
               onOpenAuditDocs={onOpenAuditDocs}
             />
           )}
+
+          {activeTab === 'security-center' && <SecurityCenterCard />}
 
           {activeTab === 'settings' && (
             <SettingsCard user={user} storageInfo={storageInfo} />

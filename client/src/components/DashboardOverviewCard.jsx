@@ -20,28 +20,28 @@ export default function DashboardOverviewCard({
   const stats = [
     {
       label: 'My Documents',
-      value: totalDocuments,
+      value: totalDocuments == null ? '—' : totalDocuments,
       icon: FileText,
       accent: 'bg-[#071F3B] text-[#00D4C7]',
       tab: 'my-documents',
     },
     {
       label: 'Shared With Me',
-      value: sharedWithMeCount,
+      value: sharedWithMeCount == null ? '—' : sharedWithMeCount,
       icon: Users,
       accent: 'bg-[#00B8AD] text-white',
       tab: 'shared-with-me',
     },
     {
       label: 'Active Shares',
-      value: activeSharesCount,
+      value: activeSharesCount == null ? '—' : activeSharesCount,
       icon: Share2,
       accent: 'bg-[#10365B] text-[#00D4C7]',
       tab: 'my-shares',
     },
     {
       label: 'Storage Used',
-      value: formatFileSize(storageInfo?.usedBytes ?? 0),
+      value: storageInfo ? formatFileSize(storageInfo.usedBytes ?? 0) : '—',
       icon: Database,
       accent: 'bg-[#00B8AD] text-white',
       tab: 'my-documents',
@@ -60,7 +60,7 @@ export default function DashboardOverviewCard({
               Welcome back, {user?.fullName}
             </h2>
             <p className="text-[15.5px] sm:text-[16px] text-[#52677D] leading-relaxed">
-              Your encrypted workspace is active. Manage files, review shared permissions, or inspect tamper-evident audit activity.
+              Your protected workspace is active. Manage files, review shared permissions, or inspect tamper-evident audit activity.
             </p>
           </div>
         </div>

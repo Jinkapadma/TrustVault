@@ -17,8 +17,9 @@ export default function SettingsCard({ user, storageInfo }) {
         month: 'short',
         day: 'numeric',
       })
-    : 'Active';
+    : 'Not available';
 
+  const hasStorageInfo = Boolean(storageInfo);
   const isCloudStorage = Boolean(storageInfo?.isCloud);
 
   return (
@@ -161,13 +162,19 @@ export default function SettingsCard({ user, storageInfo }) {
                   }`}
                 />
                 <span>
-                  {isCloudStorage ? 'Cloudflare R2 Active' : 'Local Private (Dev)'}
+                  {!hasStorageInfo
+                    ? 'Unable to retrieve data'
+                    : isCloudStorage
+                    ? 'Cloudflare R2 Active'
+                    : 'Local Private (Dev)'}
                 </span>
               </span>
             </div>
 
             <p className="text-[15.5px] sm:text-[16px] text-[#52677D] leading-relaxed">
-              {isCloudStorage
+              {!hasStorageInfo
+                ? 'Storage adapter status is currently unavailable. Refresh documents to retrieve verified configuration details.'
+                : isCloudStorage
                 ? 'Documents are stored privately in Cloudflare R2 using unpredictable random keys and streamed only through authenticated backend endpoints.'
                 : 'Local development mode is active using the private local storage adapter (outside the frontend directory). Configure R2_* variables in server/.env to enable Cloudflare R2 cloud storage.'}
             </p>

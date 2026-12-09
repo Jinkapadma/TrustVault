@@ -5,6 +5,7 @@ import {
   Users,
   Share2,
   ShieldCheck,
+  ShieldAlert,
   Settings,
   LogOut,
   Lock,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { id: 'shared-with-me', label: 'Shared With Me', icon: Users },
   { id: 'my-shares', label: 'My Shared Documents', icon: Share2 },
   { id: 'audit-log', label: 'Audit Log', icon: ShieldCheck },
+  { id: 'security-center', label: 'Security Center', icon: ShieldAlert },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 

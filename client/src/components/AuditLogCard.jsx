@@ -142,7 +142,7 @@ function formatDateTime(ts) {
   });
 }
 
-function StatCard({ label, value, trend, Icon, iconBg, isLoading }) {
+function StatCard({ label, value, trend, Icon, iconBg, isLoading, hasError }) {
   const hasTrend = trend !== null && trend !== undefined && !Number.isNaN(trend);
   const isPositiveOrZero = trend >= 0;
 
@@ -157,7 +157,7 @@ function StatCard({ label, value, trend, Icon, iconBg, isLoading }) {
         <span className="text-[13.5px] font-semibold text-[#52677D] truncate">{label}</span>
         <div className="flex items-baseline gap-2.5 mt-0.5">
           <span className="text-[26px] font-extrabold text-[#071F3B] leading-tight">
-            {isLoading ? '—' : value.toLocaleString()}
+            {isLoading || hasError ? '—' : value.toLocaleString()}
           </span>
           {hasTrend && !isLoading && (
             <span
@@ -632,12 +632,16 @@ export default function AuditLogCard({
 
           <div className="self-start lg:self-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/[0.08] border border-[#00D4C7]/35 backdrop-blur-xs">
             <div className="w-9 h-9 rounded-full bg-[#00D4C7] text-[#071F3B] flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-5 h-5" />
+              <Lock className="w-4.5 h-4.5" />
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-bold text-white">Tamper-Evident Log</span>
               <span className="text-xs text-[#9FEBE6]">
-                Powered by Hash Chain Integrity
+                {verificationSource.checked
+                  ? verificationSource.valid
+                    ? `Verified (${verificationSource.count} checked)`
+                    : 'Integrity issues detected'
+                  : 'Hash-chained · Not verified yet'}
               </span>
             </div>
           </div>
@@ -811,6 +815,7 @@ export default function AuditLogCard({
           Icon={FileText}
           iconBg="bg-blue-50 text-blue-600"
           isLoading={isLoadingSummary}
+          hasError={Boolean(error)}
         />
         <StatCard
           label="Share Events"
@@ -819,6 +824,7 @@ export default function AuditLogCard({
           Icon={Share2}
           iconBg="bg-teal-50 text-[#00A89D]"
           isLoading={isLoadingSummary}
+          hasError={Boolean(error)}
         />
         <StatCard
           label="Download Events"
@@ -827,6 +833,7 @@ export default function AuditLogCard({
           Icon={Download}
           iconBg="bg-sky-50 text-sky-600"
           isLoading={isLoadingSummary}
+          hasError={Boolean(error)}
         />
         <StatCard
           label="Security Events"
@@ -835,6 +842,7 @@ export default function AuditLogCard({
           Icon={ShieldCheck}
           iconBg="bg-emerald-50 text-emerald-600"
           isLoading={isLoadingSummary}
+          hasError={Boolean(error)}
         />
       </section>
 
@@ -865,9 +873,13 @@ export default function AuditLogCard({
               <div className="w-12 h-12 rounded-2xl bg-[#EAF2FA] text-[#071F3B] flex items-center justify-center">
                 <ShieldCheck className="w-6 h-6 text-[#00B8AD]" />
               </div>
-              <p className="text-base font-bold text-[#071F3B]">No matching audit records</p>
+              <p className="text-base font-bold text-[#071F3B]">
+                {error ? 'Unable to retrieve data' : 'No records available'}
+              </p>
               <p className="text-sm text-[#52677D] max-w-md">
-                No authorized events matched your active filters or time range.
+                {error
+                  ? 'Audit records could not be retrieved from the server.'
+                  : 'No authorized audit events matched your active filters or time range.'}
               </p>
               {hasActiveFilters && (
                 <button
@@ -1039,8 +1051,8 @@ export default function AuditLogCard({
                   ) : (
                     <>
                       <Lock className="w-4 h-4 text-[#7B8FA3] mb-1" />
-                      <span className="text-xs font-bold text-[#52677D] leading-snug">
-                        Not verified
+                      <span className="text-[11px] font-bold text-[#52677D] leading-snug">
+                        Not checked yet
                       </span>
                     </>
                   )}
@@ -1059,7 +1071,7 @@ export default function AuditLogCard({
                   )}
                   <span className="font-semibold text-[#102A43]">
                     {!verificationSource.checked
-                      ? 'Hash Chain Pending'
+                      ? 'Hash Chain Not Checked Yet'
                       : verificationSource.valid
                       ? 'Hash Chain Valid'
                       : 'Hash Chain Broken'}
@@ -1076,7 +1088,7 @@ export default function AuditLogCard({
                   )}
                   <span className="font-semibold text-[#102A43]">
                     {!verificationSource.checked
-                      ? 'Tampering Check Pending'
+                      ? 'Tampering Not Checked Yet'
                       : verificationSource.valid
                       ? 'No Tampering Detected'
                       : 'Tampering Detected'}
@@ -1095,7 +1107,7 @@ export default function AuditLogCard({
                   )}
                   <span className="font-semibold text-[#102A43]">
                     {!verificationSource.checked
-                      ? 'Completeness Unchecked'
+                      ? 'Completeness Not Checked Yet'
                       : verificationSource.missingCount > 0
                       ? `${verificationSource.missingCount} Missing Record(s)`
                       : verificationSource.valid
