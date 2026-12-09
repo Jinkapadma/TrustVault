@@ -44,9 +44,17 @@ function createApp(options = {}) {
     })
   );
 
+  const renderVercelOrigins =
+    !options.clientOrigin && process.env.RENDER === 'true'
+      ? [
+          'https://client-jinkapadma.vercel.app',
+          'https://client-lovat-eta-50.vercel.app',
+        ]
+      : [];
+
   const allowedOrigins = parseAllowedOrigins(
     options.clientOrigin || process.env.CLIENT_ORIGIN,
-    [process.env.RENDER_EXTERNAL_URL]
+    [process.env.RENDER_EXTERNAL_URL, ...renderVercelOrigins]
   );
 
   app.use(
