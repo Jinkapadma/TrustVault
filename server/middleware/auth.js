@@ -19,5 +19,13 @@ async function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({
+      error: 'Administrator privileges are required for this action.',
+    });
+  }
+  return next();
+}
 
+module.exports = { requireAuth, requireAdmin };

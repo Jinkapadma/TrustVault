@@ -2,10 +2,13 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const { createSessionMiddleware } = require('./config/session');
+const { createStorageService } = require('./services/storageService');
 const { generalLimiter } = require('./middleware/rateLimiters');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const healthRoutes = require('./routes/health');
 const authRoutes = require('./routes/auth');
+const auditRoutes = require('./routes/audit');
+const { createDocumentsRouter } = require('./routes/documents');
 
 function parseAllowedOrigins(rawOrigin) {
   if (!rawOrigin) {
@@ -28,7 +31,12 @@ function createApp(options = {}) {
     app.set('trust proxy', 1);
   }
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      frameguard: { action: 'sameorigin' },
+      crossOriginResourcePolicy: { policy: 'same-origin' },
+    })
+  );
 
   const allowedOrigins = parseAllowedOrigins(
     options.clientOrigin || process.env.CLIENT_ORIGIN
@@ -46,7 +54,7 @@ function createApp(options = {}) {
         return callback(new Error('CORS origin not allowed'));
       },
       credentials: true,
-      methods: ['GET', 'POST', 'OPTIONS'],
+      methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
     })
   );
@@ -63,8 +71,16 @@ function createApp(options = {}) {
     })
   );
 
+  const storageService =
+    options.storageService ||
+    createStorageService({
+      localBaseDir: options.localStorageDir,
+    });
+
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/audit', auditRoutes);
+  app.use('/api/documents', createDocumentsRouter(storageService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
@@ -73,4 +89,3 @@ function createApp(options = {}) {
 }
 
 module.exports = { createApp };
-
