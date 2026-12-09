@@ -63,6 +63,7 @@ const ACTION_LABELS = Object.freeze({
   UNAUTHORIZED_DOWNLOAD_ATTEMPT: 'Unauthorized Download Blocked',
   PERMISSION_DENIED: 'Permission Denied',
   AUDIT_EXPORT: 'Audit Report Exported',
+  SECURITY_SCAN_RUN: 'Security Scan Executed',
 });
 
 function escapeRegex(value) {
@@ -139,6 +140,8 @@ function formatReadableEvent(entry, viewer = null) {
       return `Denied privileged action for ${actorLabel}`;
     case AUDIT_ACTIONS.AUDIT_EXPORT:
       return `${actorLabel} exported ${entry.metadata?.exportedCount ?? 0} audit record(s)`;
+    case AUDIT_ACTIONS.SECURITY_SCAN_RUN:
+      return `${actorLabel} ran an isolated security scan (${entry.metadata?.passed ?? 0} passed, ${entry.metadata?.failed ?? 0} failed)`;
     default:
       return `${actorLabel} performed ${entry.action}`;
   }

@@ -9,6 +9,7 @@ const healthRoutes = require('./routes/health');
 const authRoutes = require('./routes/auth');
 const auditRoutes = require('./routes/audit');
 const auditLogsRoutes = require('./routes/auditLogs');
+const securityCenterRoutes = require('./routes/securityCenter');
 const { createDocumentsRouter } = require('./routes/documents');
 
 function parseAllowedOrigins(rawOrigin) {
@@ -82,6 +83,7 @@ function createApp(options = {}) {
   app.use('/api/auth', authRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/audit-logs', auditLogsRoutes);
+  app.use('/api/security', securityCenterRoutes);
   app.use('/api/documents', createDocumentsRouter(storageService));
 
   app.use(notFoundHandler);
