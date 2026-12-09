@@ -122,7 +122,7 @@ export default function AuthLandingPage({ onAuthSuccess }) {
         onSignUpClick={handleNavbarSignUp}
       />
 
-      <main className="w-full flex flex-col">
+      <main className="w-full flex flex-col pt-16">
         <HomeSection
           activeMode={activeMode}
           loginEmailRef={loginEmailRef}

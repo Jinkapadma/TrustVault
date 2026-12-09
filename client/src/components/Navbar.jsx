@@ -29,7 +29,7 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-[0_1px_6px_rgba(11,34,64,0.05)]">
+    <header className="fixed top-0 inset-x-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-[0_1px_6px_rgba(11,34,64,0.05)]">
       <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex flex-row items-center justify-between gap-4">
         <a
           href="#home-section"

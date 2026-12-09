@@ -1,164 +1,534 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AlertCircle, CheckCircle2, Share2 } from 'lucide-react';
+import DashboardSidebar from '../components/DashboardSidebar';
+import DashboardTopbar from '../components/DashboardTopbar';
+import DashboardOverviewCard from '../components/DashboardOverviewCard';
+import DocumentUploadCard from '../components/DocumentUploadCard';
+import StorageUsageCard from '../components/StorageUsageCard';
+import DocumentListCard from '../components/DocumentListCard';
+import SharedWithMeCard from '../components/SharedWithMeCard';
+import MySharesCard from '../components/MySharesCard';
+import AuditLogCard from '../components/AuditLogCard';
+import SettingsCard from '../components/SettingsCard';
+import DocumentPreviewModal from '../components/DocumentPreviewModal';
+import DeleteConfirmModal from '../components/DeleteConfirmModal';
+import ShareDocumentModal from '../components/ShareDocumentModal';
+import ChangePermissionModal from '../components/ChangePermissionModal';
+import RevokeAccessModal from '../components/RevokeAccessModal';
 import {
-  ShieldCheck,
-  UserCheck,
-  Mail,
-  Calendar,
-  Lock,
-  LogOut,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-} from 'lucide-react';
-import Navbar from '../components/Navbar';
-import WaveBackground from '../components/WaveBackground';
-import { logoutUser, extractErrorMessage } from '../services/api';
+  logoutUser,
+  listDocuments,
+  listSharedWithMe,
+  listMyShares,
+  updateSharePermission,
+  revokeShare,
+  downloadDocumentBlob,
+  deleteDocument,
+  extractErrorMessage,
+  extractSyncErrorMessage,
+} from '../services/api';
+
+const PAGE_HEADERS = {
+  dashboard: {
+    title: 'Dashboard',
+    subtitle: 'Overview of your secure workspace and recent activity',
+  },
+  'my-documents': {
+    title: 'My Documents',
+    subtitle: 'Manage your uploaded documents securely',
+  },
+  'shared-with-me': {
+    title: 'Shared With Me',
+    subtitle: 'Documents shared with your account using explicit permissions',
+  },
+  'my-shares': {
+    title: 'My Shared Documents',
+    subtitle: 'Control recipient permissions and revoke access immediately',
+  },
+  'audit-log': {
+    title: 'Audit Log',
+    subtitle: 'Immutable record of authentication and document events',
+  },
+  settings: {
+    title: 'Settings',
+    subtitle: 'Account details, session protection, and storage configuration',
+  },
+};
 
 export default function DashboardPage({ user, onLoggedOut }) {
+  const [activeTab, setActiveTab] = useState('my-documents');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState('');
+
+  // Owned Documents State
+  const [documents, setDocuments] = useState([]);
+  const [sortBy, setSortBy] = useState('newest');
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 8,
+    total: 0,
+    totalPages: 1,
+  });
+  const [storageInfo, setStorageInfo] = useState(null);
+  const [isLoadingDocs, setIsLoadingDocs] = useState(true);
+
+  // Shared With Me State
+  const [sharedWithMe, setSharedWithMe] = useState([]);
+  const [sharedWithMePagination, setSharedWithMePagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
+  const [isLoadingSharedWithMe, setIsLoadingSharedWithMe] = useState(true);
+
+  // My Shares State
+  const [myShares, setMyShares] = useState([]);
+  const [mySharesSummary, setMySharesSummary] = useState({
+    total: 0,
+    active: 0,
+    revoked: 0,
+  });
+  const [mySharesStatusFilter, setMySharesStatusFilter] = useState('ALL');
+  const [isLoadingMyShares, setIsLoadingMyShares] = useState(true);
+
+  const [docsError, setDocsError] = useState('');
+  const [docsNotice, setDocsNotice] = useState('');
+
+  // Modal & Action States
+  const [previewState, setPreviewState] = useState({
+    document: null,
+    canDownload: true,
+  });
+  const [downloadingId, setDownloadingId] = useState('');
+  const [confirmDeleteDoc, setConfirmDeleteDoc] = useState(null);
+  const [deletingId, setDeletingId] = useState('');
+
+  const [shareModalState, setShareModalState] = useState({
+    isOpen: false,
+    document: null,
+  });
+  const [permissionModalShare, setPermissionModalShare] = useState(null);
+  const [isUpdatingPermission, setIsUpdatingPermission] = useState(false);
+  const [revokeModalShare, setRevokeModalShare] = useState(null);
+  const [isRevokingShare, setIsRevokingShare] = useState(false);
+
+  const loadDocuments = useCallback(
+    async (page = 1, nextSort = sortBy) => {
+      setIsLoadingDocs(true);
+      try {
+        const data = await listDocuments({ page, limit: 8, sort: nextSort });
+        setDocuments(data.documents || []);
+        setPagination(
+          data.pagination || { page, limit: 8, total: 0, totalPages: 1 }
+        );
+        setStorageInfo(data.storage || null);
+      } catch (err) {
+        setDocsError(
+          extractSyncErrorMessage(err, 'Unable to load your documents.')
+        );
+      } finally {
+        setIsLoadingDocs(false);
+      }
+    },
+    [sortBy]
+  );
+
+  const loadSharedWithMe = useCallback(async (page = 1) => {
+    setIsLoadingSharedWithMe(true);
+    try {
+      const data = await listSharedWithMe({ page, limit: 10 });
+      setSharedWithMe(data.shares || []);
+      setSharedWithMePagination(
+        data.pagination || { page, limit: 10, total: 0, totalPages: 1 }
+      );
+    } catch (err) {
+      setDocsError(
+        extractSyncErrorMessage(err, 'Unable to load documents shared with you.')
+      );
+    } finally {
+      setIsLoadingSharedWithMe(false);
+    }
+  }, []);
+
+  const loadMyShares = useCallback(
+    async (statusFilter = mySharesStatusFilter) => {
+      setIsLoadingMyShares(true);
+      try {
+        const status = statusFilter === 'ALL' ? undefined : statusFilter;
+        const data = await listMyShares({ page: 1, limit: 30, status });
+        setMyShares(data.shares || []);
+        if (data.summary) {
+          setMySharesSummary(data.summary);
+        }
+      } catch (err) {
+        setDocsError(
+          extractSyncErrorMessage(err, 'Unable to load your shared documents.')
+        );
+      } finally {
+        setIsLoadingMyShares(false);
+      }
+    },
+    [mySharesStatusFilter]
+  );
+
+  useEffect(() => {
+    loadDocuments(1, 'newest');
+    loadSharedWithMe(1);
+    loadMyShares('ALL');
+  }, [loadDocuments, loadSharedWithMe, loadMyShares]);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setDocsError('');
+    if (tab === 'my-documents' || tab === 'dashboard') {
+      loadDocuments(pagination.page, sortBy);
+    }
+    if (tab === 'shared-with-me' || tab === 'dashboard') {
+      loadSharedWithMe(sharedWithMePagination.page);
+    }
+    if (tab === 'my-shares' || tab === 'dashboard') {
+      loadMyShares(mySharesStatusFilter);
+    }
+  };
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
-    setLogoutError('');
+    setDocsError('');
     setIsLoggingOut(true);
 
     try {
       await logoutUser();
       onLoggedOut();
     } catch (err) {
-      setLogoutError(extractErrorMessage(err, 'Failed to sign out. Please try again.'));
+      setDocsError(
+        extractSyncErrorMessage(err, 'Failed to sign out. Please try again.')
+      );
     } finally {
       setIsLoggingOut(false);
     }
   };
 
-  const formattedDate = user?.createdAt
-    ? new Date(user.createdAt).toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : 'Active';
+  const handleDownload = async (doc) => {
+    if (downloadingId) return;
+    setDocsError('');
+    setDocsNotice('');
+    setDownloadingId(doc.id);
+
+    try {
+      const blob = await downloadDocumentBlob(doc.id);
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = doc.originalName || 'document';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (err) {
+      const message = await extractErrorMessage(
+        err,
+        'Unable to download document.'
+      );
+      setDocsError(message);
+    } finally {
+      setDownloadingId('');
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteDoc || deletingId) return;
+    const targetDoc = confirmDeleteDoc;
+    setDocsError('');
+    setDocsNotice('');
+    setDeletingId(targetDoc.id);
+
+    try {
+      await deleteDocument(targetDoc.id);
+      setConfirmDeleteDoc(null);
+      setDocsNotice(`"${targetDoc.originalName}" was deleted permanently.`);
+      const nextPage =
+        documents.length === 1 && pagination.page > 1
+          ? pagination.page - 1
+          : pagination.page;
+      await Promise.all([
+        loadDocuments(nextPage, sortBy),
+        loadMyShares(mySharesStatusFilter),
+      ]);
+    } catch (err) {
+      setDocsError(
+        extractSyncErrorMessage(err, 'Unable to delete document. Please try again.')
+      );
+    } finally {
+      setDeletingId('');
+    }
+  };
+
+  const handleShareSuccess = async (share) => {
+    setDocsError('');
+    setDocsNotice(
+      `"${share.document?.originalName}" shared with ${share.sharedWith?.email} (${
+        share.permission === 'VIEW_AND_DOWNLOAD' ? 'View and Download' : 'View Only'
+      }).`
+    );
+    await loadMyShares(mySharesStatusFilter);
+  };
+
+  const handleConfirmPermissionChange = async (newPermission) => {
+    if (!permissionModalShare || isUpdatingPermission) return;
+    const docId = permissionModalShare.document?.id;
+    const shareId = permissionModalShare.id;
+    setDocsError('');
+    setDocsNotice('');
+    setIsUpdatingPermission(true);
+
+    try {
+      const updated = await updateSharePermission({
+        documentId: docId,
+        shareId,
+        permission: newPermission,
+      });
+      setPermissionModalShare(null);
+      setDocsNotice(
+        `Permission for ${updated.sharedWith?.email} updated to ${
+          updated.permission === 'VIEW_AND_DOWNLOAD'
+            ? 'View and Download'
+            : 'View Only'
+        }.`
+      );
+      await loadMyShares(mySharesStatusFilter);
+    } catch (err) {
+      setDocsError(
+        extractSyncErrorMessage(err, 'Unable to update sharing permission.')
+      );
+    } finally {
+      setIsUpdatingPermission(false);
+    }
+  };
+
+  const handleConfirmRevoke = async () => {
+    if (!revokeModalShare || isRevokingShare) return;
+    const docId = revokeModalShare.document?.id;
+    const shareId = revokeModalShare.id;
+    const recipientEmail = revokeModalShare.sharedWith?.email;
+    setDocsError('');
+    setDocsNotice('');
+    setIsRevokingShare(true);
+
+    try {
+      await revokeShare({ documentId: docId, shareId });
+      setRevokeModalShare(null);
+      setDocsNotice(`Access revoked immediately for ${recipientEmail}.`);
+      await loadMyShares(mySharesStatusFilter);
+    } catch (err) {
+      setDocsError(
+        extractSyncErrorMessage(err, 'Unable to revoke document access.')
+      );
+    } finally {
+      setIsRevokingShare(false);
+    }
+  };
+
+  const activeShareCount = mySharesSummary.active;
+  const headerMeta = PAGE_HEADERS[activeTab] || PAGE_HEADERS['my-documents'];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F8FC]">
-      <Navbar
-        user={user}
+    <div className="h-dvh w-full flex overflow-hidden bg-[#EAF2FA] text-[#102A43]">
+      <DashboardSidebar
+        activeTab={activeTab}
+        onSelectTab={handleTabChange}
         onLogout={handleLogout}
         isLoggingOut={isLoggingOut}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <main className="relative flex-1 w-full flex flex-col trustvault-hero-bg overflow-hidden py-10 sm:py-14 pb-28">
-        <WaveBackground />
+      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
+        <DashboardTopbar
+          user={user}
+          sharedCount={sharedWithMePagination.total}
+          onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+          onSelectTab={handleTabChange}
+          onLogout={handleLogout}
+        />
 
-        <div className="relative z-10 w-full max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
-          {logoutError && (
+        <div className="flex-1 overflow-y-auto">
+          <main className="w-[94%] max-w-[1680px] mx-auto px-2 sm:px-4 lg:px-6 py-7 sm:py-9 flex flex-col gap-7">
+          {/* Page Heading matching enhanced enterprise scale */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <h1 className="text-[32px] sm:text-[36px] font-extrabold text-[#071F3B] tracking-tight leading-tight">
+                {headerMeta.title}
+              </h1>
+              <p className="text-[15.5px] sm:text-[16.5px] text-[#52677D] font-medium">
+                {headerMeta.subtitle}
+              </p>
+            </div>
+
+            {activeTab === 'my-shares' && (
+              <button
+                type="button"
+                disabled={documents.length === 0}
+                onClick={() => setShareModalState({ isOpen: true, document: null })}
+                className="tv-btn-hover self-start sm:self-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-[#00B8AD] hover:bg-[#009E95] text-white text-[15.5px] font-semibold shadow-sm cursor-pointer disabled:opacity-50"
+              >
+                <Share2 className="w-4 h-4 shrink-0" />
+                <span>Share Document</span>
+              </button>
+            )}
+          </div>
+
+          {docsError && (
             <div
               role="alert"
               className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow-xs"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
-              <span className="min-w-0 flex-1">{logoutError}</span>
+              <span className="min-w-0 flex-1">{docsError}</span>
             </div>
           )}
 
-          {/* Welcome & Identity Card */}
-          <section className="w-full flex flex-col bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_12px_36px_rgba(11,34,64,0.08)]">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-100">
-              <div className="flex flex-row items-center gap-3.5 min-w-0">
-                <div className="w-12 h-12 rounded-xl bg-[#0D2545] text-white flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-6 h-6 text-[#3AD0C3]" />
-                </div>
-                <div className="min-w-0 flex flex-col">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#17968B]">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>Authenticated Workspace</span>
-                  </div>
-                  <h1 className="text-2xl sm:text-[28px] font-bold text-[#0B2240] tracking-tight truncate">
-                    Welcome, {user.fullName}
-                  </h1>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-                className="tv-btn-hover w-full sm:w-auto inline-flex items-center justify-center gap-2 shrink-0 px-5 py-2.5 rounded-lg bg-[#17968B] hover:bg-[#127D73] text-white font-semibold text-sm whitespace-nowrap shadow-sm disabled:opacity-65 disabled:cursor-not-allowed cursor-pointer"
-              >
-                {isLoggingOut ? (
-                  <>
-                    <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
-                    <span>Signing Out...</span>
-                  </>
-                ) : (
-                  <>
-                    <LogOut className="w-4 h-4 shrink-0" />
-                    <span>Log Out</span>
-                  </>
-                )}
-              </button>
+          {docsNotice && (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-[#8ACBC5] bg-[#EFF9F8] px-4 py-3 text-sm text-[#0B2240] shadow-xs"
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#149184]" />
+              <span className="min-w-0 flex-1">{docsNotice}</span>
             </div>
+          )}
 
-            <div className="mt-6 flex flex-col md:flex-row items-stretch gap-4">
-              <div className="flex-1 min-w-0 flex flex-col rounded-xl bg-[#F8FBFE] border border-slate-200/70 p-4">
-                <div className="flex flex-row items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                  <UserCheck className="w-3.5 h-3.5 shrink-0 text-[#17968B]" />
-                  <span>Full Name</span>
-                </div>
-                <p className="mt-1.5 text-[15px] font-semibold text-[#0B2240] break-words">
-                  {user.fullName}
-                </p>
+          {activeTab === 'dashboard' && (
+            <DashboardOverviewCard
+              user={user}
+              totalDocuments={pagination.total}
+              sharedWithMeCount={sharedWithMePagination.total}
+              activeSharesCount={activeShareCount}
+              storageInfo={storageInfo}
+              onNavigate={handleTabChange}
+            />
+          )}
+
+          {activeTab === 'my-documents' && (
+            <>
+              {/* Top Row: Upload Dropzone + Storage Usage Card (exact reference layout) */}
+              <div className="w-full flex flex-col lg:flex-row items-stretch gap-5">
+                <DocumentUploadCard
+                  onUploadSuccess={() => {
+                    setDocsNotice('');
+                    loadDocuments(1, sortBy);
+                  }}
+                />
+                <StorageUsageCard storageInfo={storageInfo} />
               </div>
 
-              <div className="flex-1 min-w-0 flex flex-col rounded-xl bg-[#F8FBFE] border border-slate-200/70 p-4">
-                <div className="flex flex-row items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                  <Mail className="w-3.5 h-3.5 shrink-0 text-[#17968B]" />
-                  <span>Email Address</span>
-                </div>
-                <p className="mt-1.5 text-[15px] font-semibold text-[#0B2240] break-all">
-                  {user.email}
-                </p>
-              </div>
+              {/* 4-Column Document Grid */}
+              <DocumentListCard
+                documents={documents}
+                pagination={pagination}
+                sortBy={sortBy}
+                isLoading={isLoadingDocs}
+                downloadingId={downloadingId}
+                deletingId={deletingId}
+                onSortChange={(nextSort) => {
+                  setSortBy(nextSort);
+                  loadDocuments(1, nextSort);
+                }}
+                onPageChange={(nextPage) => loadDocuments(nextPage, sortBy)}
+                onPreview={(doc) =>
+                  setPreviewState({ document: doc, canDownload: true })
+                }
+                onDownload={handleDownload}
+                onShare={(doc) =>
+                  setShareModalState({ isOpen: true, document: doc })
+                }
+                onRequestDelete={(doc) => setConfirmDeleteDoc(doc)}
+              />
+            </>
+          )}
 
-              <div className="flex-1 min-w-0 flex flex-col rounded-xl bg-[#F8FBFE] border border-slate-200/70 p-4">
-                <div className="flex flex-row items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                  <Calendar className="w-3.5 h-3.5 shrink-0 text-[#17968B]" />
-                  <span>Role &amp; Joined</span>
-                </div>
-                <p className="mt-1.5 text-[15px] font-semibold text-[#0B2240] capitalize">
-                  {user.role || 'user'} · {formattedDate}
-                </p>
-              </div>
-            </div>
-          </section>
+          {activeTab === 'shared-with-me' && (
+            <SharedWithMeCard
+              shares={sharedWithMe}
+              pagination={sharedWithMePagination}
+              isLoading={isLoadingSharedWithMe}
+              downloadingId={downloadingId}
+              onPageChange={(nextPage) => loadSharedWithMe(nextPage)}
+              onPreview={(doc, canDownload) =>
+                setPreviewState({ document: doc, canDownload })
+              }
+              onDownload={handleDownload}
+            />
+          )}
 
-          {/* Phase 1 Security Posture Card */}
-          <section className="w-full flex flex-col md:flex-row items-stretch gap-6">
-            <div className="group tv-card-hover flex-1 min-w-0 flex flex-col bg-white rounded-2xl p-6 border border-slate-200/80 shadow-[0_8px_24px_rgba(11,34,64,0.06)]">
-              <div className="flex flex-row items-center gap-2.5 text-[#0B2240] font-bold text-base">
-                <Lock className="w-5 h-5 shrink-0 text-[#17968B] tv-icon-hover" />
-                <h2>Session Security Active</h2>
-              </div>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Your session is stored securely in MongoDB with HTTP-only cookie protection, CSRF token verification, and automatic session regeneration upon login.
-              </p>
-            </div>
+          {activeTab === 'my-shares' && (
+            <MySharesCard
+              shares={myShares}
+              summary={mySharesSummary}
+              sharedWithMePreview={sharedWithMe}
+              ownedDocuments={documents}
+              statusFilter={mySharesStatusFilter}
+              isLoading={isLoadingMyShares}
+              downloadingId={downloadingId}
+              onStatusFilterChange={(nextFilter) => {
+                setMySharesStatusFilter(nextFilter);
+                loadMyShares(nextFilter);
+              }}
+              onChangePermission={(share) => setPermissionModalShare(share)}
+              onRevokeAccess={(share) => setRevokeModalShare(share)}
+              onPreviewDocument={(doc, canDownload) =>
+                setPreviewState({ document: doc, canDownload })
+              }
+              onDownloadDocument={handleDownload}
+              onViewAllSharedWithMe={() => handleTabChange('shared-with-me')}
+              onQuickShareSuccess={handleShareSuccess}
+            />
+          )}
 
-            <div className="group tv-card-hover flex-1 min-w-0 flex flex-col bg-white rounded-2xl p-6 border border-slate-200/80 shadow-[0_8px_24px_rgba(11,34,64,0.06)]">
-              <div className="flex flex-row items-center gap-2.5 text-[#0B2240] font-bold text-base">
-                <ShieldCheck className="w-5 h-5 shrink-0 text-[#17968B] tv-icon-hover" />
-                <h2>Phase 1 Foundation Complete</h2>
-              </div>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Authentication, session persistence, and immutable login audit logging are active. Secure document upload, sharing, viewing, and revocation will be enabled in upcoming phases.
-              </p>
-            </div>
-          </section>
+          {activeTab === 'audit-log' && <AuditLogCard user={user} />}
+
+          {activeTab === 'settings' && (
+            <SettingsCard user={user} storageInfo={storageInfo} />
+          )}
+          </main>
         </div>
-      </main>
+      </div>
+
+      <DocumentPreviewModal
+        documentItem={previewState.document}
+        canDownload={previewState.canDownload}
+        onClose={() => setPreviewState({ document: null, canDownload: true })}
+        onDownload={handleDownload}
+      />
+
+      <DeleteConfirmModal
+        documentItem={confirmDeleteDoc}
+        isDeleting={Boolean(deletingId)}
+        onCancel={() => setConfirmDeleteDoc(null)}
+        onConfirm={handleConfirmDelete}
+      />
+
+      <ShareDocumentModal
+        isOpen={shareModalState.isOpen}
+        initialDocument={shareModalState.document}
+        ownedDocuments={documents}
+        onClose={() => setShareModalState({ isOpen: false, document: null })}
+        onShared={handleShareSuccess}
+      />
+
+      <ChangePermissionModal
+        shareItem={permissionModalShare}
+        isUpdating={isUpdatingPermission}
+        onCancel={() => setPermissionModalShare(null)}
+        onConfirm={handleConfirmPermissionChange}
+      />
+
+      <RevokeAccessModal
+        shareItem={revokeModalShare}
+        isRevoking={isRevokingShare}
+        onCancel={() => setRevokeModalShare(null)}
+        onConfirm={handleConfirmRevoke}
+      />
     </div>
   );
 }
-

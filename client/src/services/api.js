@@ -33,30 +33,47 @@ export async function fetchCsrfToken(forceRefresh = false) {
   return pendingCsrfPromise;
 }
 
-async function postWithCsrf(url, payload) {
+async function requestWithCsrf(configBuilder) {
   const token = await fetchCsrfToken();
   try {
-    const response = await api.post(url, payload, {
-      headers: {
-        'X-CSRF-Token': token,
-      },
-    });
-    return response;
+    return await api.request(configBuilder(token));
   } catch (error) {
     if (error?.response?.status === 403) {
       const freshToken = await fetchCsrfToken(true);
-      const retryResponse = await api.post(url, payload, {
-        headers: {
-          'X-CSRF-Token': freshToken,
-        },
-      });
-      return retryResponse;
+      return await api.request(configBuilder(freshToken));
     }
     throw error;
   }
 }
 
-export function extractErrorMessage(error, fallbackMessage = 'Something went wrong. Please try again.') {
+export async function extractErrorMessage(
+  error,
+  fallbackMessage = 'Something went wrong. Please try again.'
+) {
+  if (error?.response?.data instanceof Blob) {
+    try {
+      const text = await error.response.data.text();
+      const parsed = JSON.parse(text);
+      if (parsed?.error) {
+        return parsed.error;
+      }
+    } catch {
+      // Fallback if blob is not JSON
+    }
+  }
+  if (error?.response?.data?.error) {
+    return error.response.data.error;
+  }
+  if (error?.message === 'Network Error') {
+    return 'Unable to reach the TrustVault server. Please verify the backend is running.';
+  }
+  return fallbackMessage;
+}
+
+export function extractSyncErrorMessage(
+  error,
+  fallbackMessage = 'Something went wrong. Please try again.'
+) {
   if (error?.response?.data?.error) {
     return error.response.data.error;
   }
@@ -77,12 +94,12 @@ export async function fetchCurrentUser() {
 }
 
 export async function registerUser({ fullName, email, password, confirmPassword }) {
-  const response = await postWithCsrf('/auth/register', {
-    fullName,
-    email,
-    password,
-    confirmPassword,
-  });
+  const response = await requestWithCsrf((token) => ({
+    method: 'POST',
+    url: '/auth/register',
+    data: { fullName, email, password, confirmPassword },
+    headers: { 'X-CSRF-Token': token },
+  }));
   if (response.data?.csrfToken) {
     cachedCsrfToken = response.data.csrfToken;
   }
@@ -90,10 +107,12 @@ export async function registerUser({ fullName, email, password, confirmPassword 
 }
 
 export async function loginUser({ email, password }) {
-  const response = await postWithCsrf('/auth/login', {
-    email,
-    password,
-  });
+  const response = await requestWithCsrf((token) => ({
+    method: 'POST',
+    url: '/auth/login',
+    data: { email, password },
+    headers: { 'X-CSRF-Token': token },
+  }));
   if (response.data?.csrfToken) {
     cachedCsrfToken = response.data.csrfToken;
   }
@@ -102,12 +121,122 @@ export async function loginUser({ email, password }) {
 
 export async function logoutUser() {
   try {
-    const response = await postWithCsrf('/auth/logout', {});
+    const response = await requestWithCsrf((token) => ({
+      method: 'POST',
+      url: '/auth/logout',
+      data: {},
+      headers: { 'X-CSRF-Token': token },
+    }));
     return response.data;
   } finally {
     cachedCsrfToken = null;
   }
 }
 
-export default api;
+export async function listDocuments({ page = 1, limit = 8, sort = 'newest' } = {}) {
+  const response = await api.get('/documents', {
+    params: { page, limit, sort },
+  });
+  return response.data;
+}
 
+export async function fetchMyAuditActivity({ page = 1, limit = 15 } = {}) {
+  const response = await api.get('/audit/my-activity', {
+    params: { page, limit },
+  });
+  return response.data;
+}
+
+export async function verifyAuditChainAdmin() {
+  const response = await api.get('/audit/verify');
+  return response.data;
+}
+
+export async function uploadDocument({ file, description = '', onUploadProgress }) {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (description && description.trim()) {
+    formData.append('description', description.trim());
+  }
+
+  const response = await requestWithCsrf((token) => ({
+    method: 'POST',
+    url: '/documents/upload',
+    data: formData,
+    headers: {
+      'Content-Type': undefined,
+      'X-CSRF-Token': token,
+    },
+    onUploadProgress,
+  }));
+
+  return response.data.document;
+}
+
+export async function fetchDocumentPreviewBlob(documentId) {
+  const response = await api.get(`/documents/${documentId}/view`, {
+    responseType: 'blob',
+  });
+  return response.data;
+}
+
+export async function downloadDocumentBlob(documentId) {
+  const response = await api.get(`/documents/${documentId}/download`, {
+    responseType: 'blob',
+  });
+  return response.data;
+}
+
+export async function deleteDocument(documentId) {
+  const response = await requestWithCsrf((token) => ({
+    method: 'DELETE',
+    url: `/documents/${documentId}`,
+    headers: { 'X-CSRF-Token': token },
+  }));
+  return response.data;
+}
+
+export async function shareDocument({ documentId, email, permission }) {
+  const response = await requestWithCsrf((token) => ({
+    method: 'POST',
+    url: `/documents/${documentId}/share`,
+    data: { email, permission },
+    headers: { 'X-CSRF-Token': token },
+  }));
+  return response.data.share;
+}
+
+export async function listSharedWithMe({ page = 1, limit = 10 } = {}) {
+  const response = await api.get('/documents/shared-with-me', {
+    params: { page, limit },
+  });
+  return response.data;
+}
+
+export async function listMyShares({ page = 1, limit = 20, status } = {}) {
+  const params = { page, limit };
+  if (status) params.status = status;
+  const response = await api.get('/documents/my-shares', { params });
+  return response.data;
+}
+
+export async function updateSharePermission({ documentId, shareId, permission }) {
+  const response = await requestWithCsrf((token) => ({
+    method: 'PATCH',
+    url: `/documents/${documentId}/share/${shareId}`,
+    data: { permission },
+    headers: { 'X-CSRF-Token': token },
+  }));
+  return response.data.share;
+}
+
+export async function revokeShare({ documentId, shareId }) {
+  const response = await requestWithCsrf((token) => ({
+    method: 'DELETE',
+    url: `/documents/${documentId}/share/${shareId}`,
+    headers: { 'X-CSRF-Token': token },
+  }));
+  return response.data;
+}
+
+export default api;
