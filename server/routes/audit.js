@@ -67,7 +67,10 @@ router.get('/my-activity', requireAuth, async (req, res, next) => {
 // Administrator-only audit chain integrity verification (read-only)
 router.get('/verify', requireAuth, requireAdmin, async (req, res, next) => {
   try {
-    const result = await verifyAuditChain();
+    const result = await verifyAuditChain({
+      verifierUser: req.user,
+      persistCheckpointResult: true,
+    });
     return res.status(result.valid ? 200 : 409).json(result);
   } catch (err) {
     return next(err);
