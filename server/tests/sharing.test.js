@@ -17,6 +17,7 @@ const User = require('../models/User');
 const { Document } = require('../models/Document');
 const { DocumentShare, SHARE_PERMISSIONS, SHARE_STATUSES } = require('../models/DocumentShare');
 const { AuditLog, AUDIT_ACTIONS } = require('../models/AuditLog');
+const { AuditCheckpoint } = require('../models/AuditCheckpoint');
 const { verifyAuditChain } = require('../utils/auditLogger');
 
 const SAMPLE_PDF = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<<>>\n%%EOF\n');
@@ -87,6 +88,7 @@ describe('TrustVault Phase 3 Secure Document Sharing, Access Control & Tamper-Ev
       Document.deleteMany({}),
       DocumentShare.deleteMany({}),
       AuditLog.deleteMany({}),
+      AuditCheckpoint.deleteMany({}),
       mongoose.connection.db.collection('sessions').deleteMany({}),
     ]);
   });
