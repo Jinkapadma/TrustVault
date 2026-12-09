@@ -22,5 +22,14 @@ const authLimiter = rateLimit({
   },
 });
 
-module.exports = { generalLimiter, authLimiter };
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: () => (isTestEnv() ? 1000 : 30),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'Too many document uploads from this IP. Please wait a few minutes before uploading again.',
+  },
+});
 
+module.exports = { generalLimiter, authLimiter, uploadLimiter };

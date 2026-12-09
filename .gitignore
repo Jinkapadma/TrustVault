@@ -2,8 +2,6 @@
 .env
 .env.*
 !.env.example
-!server/.env.example
-!client/.env.example
 server/.env
 client/.env
 
@@ -30,4 +28,8 @@ Thumbs.db
 
 # Test coverage
 coverage/
+
+# Private local development document storage
+server/.private_storage/
+.private_storage/
 
