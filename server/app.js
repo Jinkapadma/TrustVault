@@ -26,10 +26,10 @@ function parseAllowedOrigins(rawOrigin, extraOrigins = []) {
 
 function createApp(options = {}) {
   const app = express();
+  const isHttpsHosted =
+    process.env.NODE_ENV === 'production' || process.env.RENDER === 'true';
   const isProduction =
-    options.isProduction !== undefined
-      ? options.isProduction
-      : process.env.NODE_ENV === 'production';
+    options.isProduction !== undefined ? options.isProduction : isHttpsHosted;
 
   if (isProduction) {
     app.set('trust proxy', 1);
