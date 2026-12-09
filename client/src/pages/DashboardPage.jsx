@@ -55,8 +55,9 @@ const PAGE_HEADERS = {
   },
 };
 
-export default function DashboardPage({ user, onLoggedOut }) {
+export default function DashboardPage({ user, onLoggedOut, onOpenAuditDocs }) {
   const [activeTab, setActiveTab] = useState('my-documents');
+  const [globalSearchQuery, setGlobalSearchQuery] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -347,6 +348,13 @@ export default function DashboardPage({ user, onLoggedOut }) {
         <DashboardTopbar
           user={user}
           sharedCount={sharedWithMePagination.total}
+          searchQuery={globalSearchQuery}
+          onSearchChange={(val) => {
+            setGlobalSearchQuery(val);
+            if (activeTab !== 'audit-log' && val.trim().length > 0) {
+              setActiveTab('audit-log');
+            }
+          }}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onSelectTab={handleTabChange}
           onLogout={handleLogout}
@@ -354,29 +362,30 @@ export default function DashboardPage({ user, onLoggedOut }) {
 
         <div className="flex-1 overflow-y-auto">
           <main className="w-[94%] max-w-[1680px] mx-auto px-2 sm:px-4 lg:px-6 py-7 sm:py-9 flex flex-col gap-7">
-          {/* Page Heading matching enhanced enterprise scale */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-[32px] sm:text-[36px] font-extrabold text-[#071F3B] tracking-tight leading-tight">
-                {headerMeta.title}
-              </h1>
-              <p className="text-[15.5px] sm:text-[16.5px] text-[#52677D] font-medium">
-                {headerMeta.subtitle}
-              </p>
-            </div>
+          {activeTab !== 'audit-log' && (
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <h1 className="text-[32px] sm:text-[36px] font-extrabold text-[#071F3B] tracking-tight leading-tight">
+                  {headerMeta.title}
+                </h1>
+                <p className="text-[15.5px] sm:text-[16.5px] text-[#52677D] font-medium">
+                  {headerMeta.subtitle}
+                </p>
+              </div>
 
-            {activeTab === 'my-shares' && (
-              <button
-                type="button"
-                disabled={documents.length === 0}
-                onClick={() => setShareModalState({ isOpen: true, document: null })}
-                className="tv-btn-hover self-start sm:self-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-[#00B8AD] hover:bg-[#009E95] text-white text-[15.5px] font-semibold shadow-sm cursor-pointer disabled:opacity-50"
-              >
-                <Share2 className="w-4 h-4 shrink-0" />
-                <span>Share Document</span>
-              </button>
-            )}
-          </div>
+              {activeTab === 'my-shares' && (
+                <button
+                  type="button"
+                  disabled={documents.length === 0}
+                  onClick={() => setShareModalState({ isOpen: true, document: null })}
+                  className="tv-btn-hover self-start sm:self-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-[#00B8AD] hover:bg-[#009E95] text-white text-[15.5px] font-semibold shadow-sm cursor-pointer disabled:opacity-50"
+                >
+                  <Share2 className="w-4 h-4 shrink-0" />
+                  <span>Share Document</span>
+                </button>
+              )}
+            </div>
+          )}
 
           {docsError && (
             <div
@@ -485,7 +494,14 @@ export default function DashboardPage({ user, onLoggedOut }) {
             />
           )}
 
-          {activeTab === 'audit-log' && <AuditLogCard user={user} />}
+          {activeTab === 'audit-log' && (
+            <AuditLogCard
+              user={user}
+              externalSearch={globalSearchQuery}
+              onClearExternalSearch={() => setGlobalSearchQuery('')}
+              onOpenAuditDocs={onOpenAuditDocs}
+            />
+          )}
 
           {activeTab === 'settings' && (
             <SettingsCard user={user} storageInfo={storageInfo} />

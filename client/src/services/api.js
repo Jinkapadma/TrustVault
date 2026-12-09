@@ -239,4 +239,33 @@ export async function revokeShare({ documentId, shareId }) {
   return response.data;
 }
 
+// Phase 4: Audit Trail, Activity Monitoring & Security Verification APIs
+export async function fetchAuditLogs(params = {}) {
+  const response = await api.get('/audit-logs', { params });
+  return response.data;
+}
+
+export async function fetchAuditSummary(params = {}) {
+  const response = await api.get('/audit-logs/summary', { params });
+  return response.data;
+}
+
+export async function fetchAuditLogDetail(eventObjectId) {
+  const response = await api.get(`/audit-logs/${eventObjectId}`);
+  return response.data;
+}
+
+export async function verifyAuditLogsChain() {
+  const response = await api.get('/audit-logs/verify');
+  return response.data;
+}
+
+export async function exportAuditLogsCsv(params = {}) {
+  const response = await api.get('/audit-logs/export', {
+    params,
+    responseType: 'blob',
+  });
+  return response.data;
+}
+
 export default api;

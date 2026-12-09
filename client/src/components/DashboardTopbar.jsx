@@ -7,6 +7,8 @@ import {
   Settings,
   Users,
   ShieldCheck,
+  Search,
+  X,
 } from 'lucide-react';
 
 function getInitials(fullName = '') {
@@ -19,6 +21,8 @@ function getInitials(fullName = '') {
 export default function DashboardTopbar({
   user,
   sharedCount = 0,
+  searchQuery = '',
+  onSearchChange,
   onOpenMobileSidebar,
   onSelectTab,
   onLogout,
@@ -46,15 +50,39 @@ export default function DashboardTopbar({
 
   return (
     <header className="shrink-0 z-30 h-[72px] w-full bg-white border-b border-[#D5E2EF] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shadow-[0_2px_10px_rgba(7,31,59,0.04)]">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-1 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
           aria-label="Open navigation menu"
-          className="lg:hidden p-2.5 rounded-xl text-[#071F3B] hover:bg-[#EAF2FA] cursor-pointer"
+          className="lg:hidden p-2.5 rounded-xl text-[#071F3B] hover:bg-[#EAF2FA] cursor-pointer shrink-0"
         >
           <Menu className="w-6 h-6" />
         </button>
+
+        {typeof onSearchChange === 'function' && (
+          <div className="relative w-full max-w-md hidden sm:flex items-center">
+            <Search className="w-4 h-4 text-[#52677D] absolute left-3.5 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search documents, users..."
+              aria-label="Search documents or users"
+              className="w-full h-10 pl-10 pr-9 rounded-xl bg-[#F3F7FC] border border-[#D5E2EF] text-sm text-[#102A43] placeholder-[#7B8FA3] focus:outline-none focus:border-[#00B8AD] focus:bg-white transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 p-1 text-[#52677D] hover:text-[#071F3B] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-4">
