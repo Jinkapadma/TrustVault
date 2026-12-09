@@ -26,7 +26,14 @@ function createSessionMiddleware({ mongoUrl, client, secret, isProduction }) {
     cookie: {
       httpOnly: true,
       secure: Boolean(isProduction),
-      sameSite: 'lax',
+      // Cross-site frontend (Vercel) -> backend (Render) over HTTPS requires SameSite=None;
+      // local same-origin Vite proxy development uses SameSite=Lax over HTTP.
+      sameSite:
+        ['none', 'lax', 'strict'].includes(String(process.env.COOKIE_SAME_SITE || '').toLowerCase())
+          ? String(process.env.COOKIE_SAME_SITE).toLowerCase()
+          : isProduction
+          ? 'none'
+          : 'lax',
       maxAge: 24 * 60 * 60 * 1000,
       path: '/',
     },

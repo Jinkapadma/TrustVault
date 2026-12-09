@@ -1,7 +1,13 @@
 import axios from 'axios';
 
+const resolvedBaseUrl =
+  (import.meta.env.VITE_API_BASE_URL && import.meta.env.VITE_API_BASE_URL.trim()) ||
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+    ? 'https://trust-vault-0527.onrender.com/api'
+    : '/api');
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: resolvedBaseUrl,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',

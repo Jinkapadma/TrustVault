@@ -12,14 +12,16 @@ const auditLogsRoutes = require('./routes/auditLogs');
 const securityCenterRoutes = require('./routes/securityCenter');
 const { createDocumentsRouter } = require('./routes/documents');
 
-function parseAllowedOrigins(rawOrigin) {
-  if (!rawOrigin) {
-    return ['http://localhost:5173'];
-  }
-  return rawOrigin
-    .split(',')
-    .map((origin) => origin.trim())
+function parseAllowedOrigins(rawOrigin, extraOrigins = []) {
+  const combined = []
+    .concat(rawOrigin ? rawOrigin.split(',') : ['http://localhost:5173'])
+    .concat(extraOrigins);
+
+  const normalized = combined
+    .map((origin) => String(origin || '').trim().replace(/\/+$/, ''))
     .filter((origin) => origin && origin !== '*');
+
+  return [...new Set(normalized)];
 }
 
 function createApp(options = {}) {
@@ -36,12 +38,15 @@ function createApp(options = {}) {
   app.use(
     helmet({
       frameguard: { action: 'sameorigin' },
-      crossOriginResourcePolicy: { policy: 'same-origin' },
+      crossOriginResourcePolicy: {
+        policy: isProduction ? 'cross-origin' : 'same-origin',
+      },
     })
   );
 
   const allowedOrigins = parseAllowedOrigins(
-    options.clientOrigin || process.env.CLIENT_ORIGIN
+    options.clientOrigin || process.env.CLIENT_ORIGIN,
+    [process.env.RENDER_EXTERNAL_URL]
   );
 
   app.use(
@@ -50,13 +55,14 @@ function createApp(options = {}) {
         if (!origin) {
           return callback(null, true);
         }
-        if (allowedOrigins.includes(origin)) {
+        const cleanOrigin = origin.trim().replace(/\/+$/, '');
+        if (allowedOrigins.includes(cleanOrigin)) {
           return callback(null, true);
         }
         return callback(new Error('CORS origin not allowed'));
       },
       credentials: true,
-      methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
     })
   );
