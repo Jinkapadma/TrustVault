@@ -7,6 +7,7 @@ const { authLimiter } = require('../middleware/rateLimiters');
 const { validateRegisterInput, validateLoginInput } = require('../utils/validators');
 const {
   AUDIT_ACTIONS,
+  AUDIT_RESULTS,
   extractRequestMetadata,
   recordAuditEvent,
 } = require('../utils/auditLogger');
@@ -52,6 +53,7 @@ router.post('/register', authLimiter, verifyCsrf, async (req, res, next) => {
       actor: {
         userId: user._id,
         email: user.email,
+        fullName: user.fullName,
         role: user.role,
       },
       action: AUDIT_ACTIONS.AUTH_REGISTER_SUCCESS,
@@ -106,9 +108,11 @@ router.post('/login', authLimiter, verifyCsrf, async (req, res, next) => {
         actor: {
           userId: user ? user._id : null,
           email,
+          fullName: user ? user.fullName : null,
           role: user ? user.role : 'anonymous',
         },
         action: AUDIT_ACTIONS.AUTH_LOGIN_FAILURE,
+        result: AUDIT_RESULTS.FAILURE,
         metadata: {
           ...reqMeta,
           reason: user ? 'invalid_password' : 'user_not_found',
@@ -124,6 +128,7 @@ router.post('/login', authLimiter, verifyCsrf, async (req, res, next) => {
       actor: {
         userId: user._id,
         email: user.email,
+        fullName: user.fullName,
         role: user.role,
       },
       action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
@@ -168,6 +173,7 @@ router.post('/logout', verifyCsrf, async (req, res, next) => {
         actor: {
           userId,
           email: user?.email || null,
+          fullName: user?.fullName || null,
           role: user?.role || 'user',
         },
         action: AUDIT_ACTIONS.AUTH_LOGOUT,

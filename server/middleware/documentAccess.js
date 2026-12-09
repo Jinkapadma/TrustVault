@@ -5,6 +5,8 @@ const {
   SHARE_PERMISSIONS,
   SHARE_STATUSES,
 } = require('../models/DocumentShare');
+const { AUDIT_ACTIONS } = require('../models/AuditLog');
+const { recordSecurityEventSafe } = require('../utils/auditLogger');
 
 const ACCESS_ACTIONS = Object.freeze({
   VIEW: 'VIEW',
@@ -32,6 +34,21 @@ function authorizeDocumentAccess(requiredAction, options = {}) {
 
       const doc = await query;
       if (!doc) {
+        await recordSecurityEventSafe({
+          actor: {
+            userId: req.user._id,
+            email: req.user.email,
+            fullName: req.user.fullName,
+            role: req.user.role,
+          },
+          action: AUDIT_ACTIONS.UNAUTHORIZED_ACCESS_ATTEMPT,
+          documentId: docId,
+          req,
+          metadata: {
+            attemptedAction: requiredAction,
+            reason: 'document_not_found_or_guessed',
+          },
+        });
         return res.status(404).json({ error: 'Document not found.' });
       }
 
@@ -64,6 +81,21 @@ function authorizeDocumentAccess(requiredAction, options = {}) {
       }
 
       if (requiredAction === ACCESS_ACTIONS.DELETE) {
+        await recordSecurityEventSafe({
+          actor: {
+            userId: req.user._id,
+            email: req.user.email,
+            fullName: req.user.fullName,
+            role: req.user.role,
+          },
+          action: AUDIT_ACTIONS.PERMISSION_DENIED,
+          documentId: doc._id,
+          req,
+          metadata: {
+            attemptedAction: requiredAction,
+            reason: 'non_owner_delete_attempt',
+          },
+        });
         return res.status(404).json({ error: 'Document not found.' });
       }
 
@@ -74,10 +106,41 @@ function authorizeDocumentAccess(requiredAction, options = {}) {
       });
 
       if (!activeShare) {
+        await recordSecurityEventSafe({
+          actor: {
+            userId: req.user._id,
+            email: req.user.email,
+            fullName: req.user.fullName,
+            role: req.user.role,
+          },
+          action: AUDIT_ACTIONS.UNAUTHORIZED_ACCESS_ATTEMPT,
+          documentId: doc._id,
+          req,
+          metadata: {
+            attemptedAction: requiredAction,
+            reason: 'no_active_share',
+          },
+        });
         return res.status(404).json({ error: 'Document not found.' });
       }
 
       if (requiredAction === ACCESS_ACTIONS.MANAGE_SHARE) {
+        await recordSecurityEventSafe({
+          actor: {
+            userId: req.user._id,
+            email: req.user.email,
+            fullName: req.user.fullName,
+            role: req.user.role,
+          },
+          action: AUDIT_ACTIONS.PERMISSION_DENIED,
+          documentId: doc._id,
+          req,
+          metadata: {
+            attemptedAction: requiredAction,
+            reason: 'recipient_manage_share_attempt',
+            originalName: doc.originalName,
+          },
+        });
         return res.status(403).json({
           error: 'Only the document owner or an authorized administrator can manage sharing.',
         });
@@ -87,6 +150,23 @@ function authorizeDocumentAccess(requiredAction, options = {}) {
         requiredAction === ACCESS_ACTIONS.DOWNLOAD &&
         activeShare.permission !== SHARE_PERMISSIONS.VIEW_AND_DOWNLOAD
       ) {
+        await recordSecurityEventSafe({
+          actor: {
+            userId: req.user._id,
+            email: req.user.email,
+            fullName: req.user.fullName,
+            role: req.user.role,
+          },
+          action: AUDIT_ACTIONS.UNAUTHORIZED_DOWNLOAD_ATTEMPT,
+          documentId: doc._id,
+          req,
+          metadata: {
+            attemptedAction: requiredAction,
+            permission: activeShare.permission,
+            reason: 'view_only_download_attempt',
+            originalName: doc.originalName,
+          },
+        });
         return res.status(403).json({
           error: 'Your permission is View Only. Downloading this document is not permitted.',
         });

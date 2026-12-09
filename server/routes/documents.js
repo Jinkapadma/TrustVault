@@ -120,6 +120,7 @@ function createDocumentsRouter(storageService) {
             actor: {
               userId: req.user._id,
               email: req.user.email,
+              fullName: req.user.fullName,
               role: req.user.role,
             },
             action: AUDIT_ACTIONS.DOCUMENT_UPLOAD,
@@ -390,10 +391,15 @@ function createDocumentsRouter(storageService) {
             actor: {
               userId: req.user._id,
               email: req.user.email,
+              fullName: req.user.fullName,
               role: req.user.role,
             },
             action: AUDIT_ACTIONS.DOCUMENT_SHARE,
             documentId: doc._id,
+            recipient: {
+              userId: recipient._id,
+              email: recipient.email,
+            },
             metadata: {
               ...extractRequestMetadata(req),
               accessRole,
@@ -490,10 +496,15 @@ function createDocumentsRouter(storageService) {
             actor: {
               userId: req.user._id,
               email: req.user.email,
+              fullName: req.user.fullName,
               role: req.user.role,
             },
             action: AUDIT_ACTIONS.DOCUMENT_PERMISSION_CHANGE,
             documentId: doc._id,
+            recipient: {
+              userId: share.sharedWith?._id || share.sharedWith || null,
+              email: share.sharedWith?.email || null,
+            },
             metadata: {
               ...extractRequestMetadata(req),
               accessRole,
@@ -574,10 +585,15 @@ function createDocumentsRouter(storageService) {
             actor: {
               userId: req.user._id,
               email: req.user.email,
+              fullName: req.user.fullName,
               role: req.user.role,
             },
             action: AUDIT_ACTIONS.DOCUMENT_ACCESS_REVOKED,
             documentId: doc._id,
+            recipient: {
+              userId: recipientId,
+              email: share.sharedWith?.email || null,
+            },
             metadata: {
               ...extractRequestMetadata(req),
               accessRole,
@@ -665,6 +681,7 @@ function createDocumentsRouter(storageService) {
             actor: {
               userId: req.user._id,
               email: req.user.email,
+              fullName: req.user.fullName,
               role: req.user.role,
             },
             action: AUDIT_ACTIONS.DOCUMENT_VIEW,
@@ -763,6 +780,7 @@ function createDocumentsRouter(storageService) {
             actor: {
               userId: req.user._id,
               email: req.user.email,
+              fullName: req.user.fullName,
               role: req.user.role,
             },
             action: AUDIT_ACTIONS.DOCUMENT_DOWNLOAD,
@@ -874,6 +892,7 @@ function createDocumentsRouter(storageService) {
             actor: {
               userId: req.user._id,
               email: req.user.email,
+              fullName: req.user.fullName,
               role: req.user.role,
             },
             action: AUDIT_ACTIONS.DOCUMENT_DELETE,
