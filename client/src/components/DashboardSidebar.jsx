@@ -7,11 +7,9 @@ import {
   ShieldCheck,
   ShieldAlert,
   Settings,
-  LogOut,
   Lock,
   Check,
   X,
-  Loader2,
 } from 'lucide-react';
 import TrustVaultLogo from './TrustVaultLogo';
 
@@ -28,8 +26,6 @@ const NAV_ITEMS = [
 export default function DashboardSidebar({
   activeTab,
   onSelectTab,
-  onLogout,
-  isLoggingOut = false,
   mobileOpen = false,
   onCloseMobile,
 }) {
@@ -87,8 +83,8 @@ export default function DashboardSidebar({
         </nav>
       </div>
 
-      {/* Bottom Security Card + Logout */}
-      <div className="px-4 pb-6 flex flex-col gap-4">
+      {/* Bottom Security Card */}
+      <div className="px-4 pb-6 flex flex-col">
         <div className="rounded-2xl bg-[#10365B]/90 border border-[#00D4C7]/35 p-4 flex flex-col items-center text-center gap-3 shadow-inner">
           <div className="relative flex items-center justify-center">
             <div className="w-13 h-13 rounded-2xl bg-[#071F3B]/80 border border-[#00D4C7]/45 flex items-center justify-center">
@@ -104,20 +100,6 @@ export default function DashboardSidebar({
             are always secure
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={onLogout}
-          disabled={isLoggingOut}
-          className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-[15.5px] font-semibold text-white bg-white/[0.08] border border-white/15 hover:bg-red-500/25 hover:border-red-400/60 transition-all duration-200 disabled:opacity-60 cursor-pointer"
-        >
-          {isLoggingOut ? (
-            <Loader2 className="w-5 h-5 shrink-0 animate-spin text-[#00D4C7]" />
-          ) : (
-            <LogOut className="w-5 h-5 shrink-0 text-[#00D4C7]" />
-          )}
-          <span>{isLoggingOut ? 'Logging out...' : 'Logout'}</span>
-        </button>
       </div>
     </div>
   );

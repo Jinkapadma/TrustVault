@@ -37,7 +37,7 @@ export default function ContactSection({ isVisible = true }) {
 
     setError('');
     setNotice(
-      'Your details passed validation, but the Contact form is not connected to a backend endpoint yet in Phase 1. No message was sent.'
+      'Your details passed validation. The public Contact form is not connected to a backend delivery endpoint, so no message was sent.'
     );
   };
 

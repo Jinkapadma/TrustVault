@@ -24,7 +24,7 @@ export default function Footer({ onSelectSection }) {
             <TrustVaultLogo size="md" variant="light" />
           </a>
           <p className="text-xs text-slate-400">
-            Secure document sharing · Phase 1 Identity &amp; Session Foundation
+            Secure document sharing · Access Control &amp; Tamper-Evident Audit
           </p>
         </div>
 

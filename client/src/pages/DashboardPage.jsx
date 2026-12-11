@@ -343,8 +343,6 @@ export default function DashboardPage({ user, onLoggedOut, onOpenAuditDocs }) {
       <DashboardSidebar
         activeTab={activeTab}
         onSelectTab={handleTabChange}
-        onLogout={handleLogout}
-        isLoggingOut={isLoggingOut}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
