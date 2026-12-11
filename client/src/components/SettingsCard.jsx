@@ -20,7 +20,8 @@ export default function SettingsCard({ user, storageInfo }) {
     : 'Not available';
 
   const hasStorageInfo = Boolean(storageInfo);
-  const isCloudStorage = Boolean(storageInfo?.isCloud);
+  const isGridFsStorage = storageInfo?.provider === 'gridfs';
+  const isCloudStorage = Boolean(storageInfo?.isCloud || isGridFsStorage);
 
   return (
     <div className="w-full flex flex-col gap-7">
@@ -164,6 +165,8 @@ export default function SettingsCard({ user, storageInfo }) {
                 <span>
                   {!hasStorageInfo
                     ? 'Unable to retrieve data'
+                    : isGridFsStorage
+                    ? 'MongoDB GridFS Active'
                     : isCloudStorage
                     ? 'Cloudflare R2 Active'
                     : 'Local Private (Dev)'}
@@ -174,9 +177,11 @@ export default function SettingsCard({ user, storageInfo }) {
             <p className="text-[15.5px] sm:text-[16px] text-[#52677D] leading-relaxed">
               {!hasStorageInfo
                 ? 'Storage adapter status is currently unavailable. Refresh documents to retrieve verified configuration details.'
+                : isGridFsStorage
+                ? 'Documents are stored permanently and privately inside MongoDB Atlas GridFS using random object keys, SHA-256 checksums, and authenticated backend streaming until deleted by the owner.'
                 : isCloudStorage
                 ? 'Documents are stored privately in Cloudflare R2 using unpredictable random keys and streamed only through authenticated backend endpoints.'
-                : 'Local development mode is active using the private local storage adapter (outside the frontend directory). Configure R2_* variables in server/.env to enable Cloudflare R2 cloud storage.'}
+                : 'Local development mode is active using the private local storage adapter (outside the frontend directory).'}
             </p>
           </div>
 

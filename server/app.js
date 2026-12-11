@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const helmet = require('helmet');
 const cors = require('cors');
 const { createSessionMiddleware } = require('./config/session');
@@ -90,6 +91,7 @@ function createApp(options = {}) {
   const storageService =
     options.storageService ||
     createStorageService({
+      mongooseConnection: options.mongooseConnection || mongoose.connection,
       localBaseDir: options.localStorageDir,
     });
 

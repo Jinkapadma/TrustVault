@@ -29,7 +29,7 @@ function authorizeDocumentAccess(requiredAction, options = {}) {
 
       const query = Document.findById(docId);
       if (options.includeStorageKey) {
-        query.select('+storageKey +storageProvider');
+        query.select('+storageKey +storageProvider +gridfsFileId');
       }
 
       const doc = await query;

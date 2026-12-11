@@ -54,7 +54,11 @@ export default function StorageUsageCard({ storageInfo, isLoading = false }) {
           <div className="flex items-center justify-between text-[13.5px]">
             <span className="font-bold text-[#008C83]">{displayPct}% Used</span>
             <span className="text-[#52677D] font-semibold">
-              {storageInfo.isCloud ? 'R2 Private' : 'Local Private (Dev)'}
+              {storageInfo.provider === 'gridfs'
+                ? 'MongoDB GridFS'
+                : storageInfo.isCloud
+                ? 'R2 Private'
+                : 'Local Private (Dev)'}
             </span>
           </div>
         </div>

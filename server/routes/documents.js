@@ -87,8 +87,9 @@ function createDocumentsRouter(storageService) {
 
         const storageKey = generateRandomStorageKey(req.user._id, validation.ext);
 
+        let putResult = null;
         try {
-          await storageService.putObject({
+          putResult = await storageService.putObject({
             key: storageKey,
             body: req.file.buffer,
             contentType: validation.mimeType,
@@ -107,7 +108,8 @@ function createDocumentsRouter(storageService) {
           owner: req.user._id,
           originalName: validation.originalName,
           storageKey,
-          storageProvider: storageService.provider || 'local',
+          storageProvider: storageService.provider || 'gridfs',
+          gridfsFileId: putResult?.fileId || null,
           mimeType: validation.mimeType,
           fileSize: validation.fileSize,
           checksum: validation.checksum,
@@ -206,8 +208,11 @@ function createDocumentsRouter(storageService) {
           totalPages: Math.max(1, Math.ceil(total / limit)),
         },
         storage: {
-          provider: storageService.provider || 'local',
+          provider: storageService.provider || 'gridfs',
           isCloud: Boolean(storageService.isCloud),
+          isPersistent: Boolean(
+            storageService.isPersistent ?? storageService.isCloud
+          ),
           usedBytes,
           quotaBytes: 100 * 1024 * 1024, // 100 MB workspace quota in Phase 2/3
         },
@@ -852,15 +857,20 @@ function createDocumentsRouter(storageService) {
           abortActiveStreams(doc._id, s.sharedWith);
         }
 
+        let legacyMissingObject = false;
         try {
           await storageService.deleteObject(doc.storageKey);
         } catch (storageErr) {
-          if (process.env.NODE_ENV !== 'test') {
-            console.error('[TrustVault Storage Delete Error]', storageErr?.message);
+          if (storageErr?.code === 'ENOENT' && doc.storageProvider === 'local') {
+            legacyMissingObject = true;
+          } else {
+            if (process.env.NODE_ENV !== 'test') {
+              console.error('[TrustVault Storage Delete Error]', storageErr?.message);
+            }
+            return res.status(502).json({
+              error: 'Failed to delete document from private storage. Document was not removed.',
+            });
           }
-          return res.status(502).json({
-            error: 'Failed to delete document from private storage. Document was not removed.',
-          });
         }
 
         const deletedSnapshot = {
@@ -903,6 +913,8 @@ function createDocumentsRouter(storageService) {
               mimeType: doc.mimeType,
               fileSize: doc.fileSize,
               checksum: doc.checksum,
+              storageProvider: doc.storageProvider || 'gridfs',
+              ...(legacyMissingObject ? { legacyMissingObject: true } : {}),
             },
           });
         } catch (auditErr) {

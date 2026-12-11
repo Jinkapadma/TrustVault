@@ -1,6 +1,7 @@
 const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
+const mongoose = require('mongoose');
 const {
   S3Client,
   PutObjectCommand,
@@ -171,6 +172,93 @@ function createLocalStorageAdapter(baseDir) {
   };
 }
 
+function createGridFsStorageAdapter(connection, options = {}) {
+  const bucketName = options.bucketName || 'fs';
+  let cachedBucket = null;
+  let cachedDb = null;
+
+  function getBucket() {
+    const db = connection?.db || mongoose.connection?.db;
+    if (!db) {
+      const err = new Error('MongoDB connection is not ready for GridFS storage.');
+      err.statusCode = 503;
+      throw err;
+    }
+    if (!cachedBucket || cachedDb !== db) {
+      cachedBucket = new mongoose.mongo.GridFSBucket(db, { bucketName });
+      cachedDb = db;
+    }
+    return cachedBucket;
+  }
+
+  async function findFileRecord(bucket, key) {
+    validateStorageKey(key);
+    const files = await bucket
+      .find({ filename: key })
+      .sort({ uploadDate: -1 })
+      .limit(1)
+      .toArray();
+    return files[0] || null;
+  }
+
+  return {
+    provider: 'gridfs',
+    isCloud: true,
+    isPersistent: true,
+
+    async putObject({ key, body, contentType }) {
+      validateStorageKey(key);
+      const bucket = getBucket();
+      return new Promise((resolve, reject) => {
+        const uploadStream = bucket.openUploadStream(key, {
+          metadata: {
+            contentType,
+            storageKey: key,
+          },
+        });
+        uploadStream.once('error', reject);
+        uploadStream.once('finish', () => {
+          resolve({ fileId: uploadStream.id });
+        });
+        uploadStream.end(body);
+      });
+    },
+
+    async headObject(key) {
+      const bucket = getBucket();
+      const file = await findFileRecord(bucket, key);
+      return Boolean(file);
+    },
+
+    async getObjectStream(key) {
+      const bucket = getBucket();
+      const file = await findFileRecord(bucket, key);
+      if (!file) {
+        const err = new Error('Stored document object not found.');
+        err.code = 'ENOENT';
+        err.statusCode = 404;
+        throw err;
+      }
+      return bucket.openDownloadStream(file._id);
+    },
+
+    async deleteObject(key) {
+      validateStorageKey(key);
+      const bucket = getBucket();
+      const files = await bucket.find({ filename: key }).toArray();
+      if (files.length === 0) {
+        const err = new Error('Stored document object not found.');
+        err.code = 'ENOENT';
+        err.statusCode = 404;
+        throw err;
+      }
+      for (const file of files) {
+        await bucket.delete(file._id);
+      }
+    },
+  };
+}
+
 function createStorageService(options = {}) {
   if (options.adapter) {
     return options.adapter;
@@ -178,13 +266,25 @@ function createStorageService(options = {}) {
 
   const env = options.env || process.env;
 
-  if (isR2Configured(env) && !options.forceLocal) {
+  if (options.forceLocal) {
+    const defaultLocalDir = path.resolve(__dirname, '../.private_storage');
+    return createLocalStorageAdapter(options.localBaseDir || defaultLocalDir);
+  }
+
+  if (isR2Configured(env)) {
     return createR2StorageAdapter(env);
+  }
+
+  const connection = options.mongooseConnection || mongoose.connection;
+  if (connection && (connection.db || connection.readyState === 1)) {
+    return createGridFsStorageAdapter(connection, {
+      bucketName: options.gridFsBucketName || 'fs',
+    });
   }
 
   if (env.NODE_ENV === 'production' && !options.allowLocalInProd) {
     throw new Error(
-      'Cloudflare R2 storage environment variables are required in production.'
+      'Permanent storage requires a connected MongoDB GridFS database or Cloudflare R2 configuration.'
     );
   }
 
@@ -196,6 +296,7 @@ module.exports = {
   isR2Configured,
   createR2StorageAdapter,
   createLocalStorageAdapter,
+  createGridFsStorageAdapter,
   createStorageService,
   validateStorageKey,
 };

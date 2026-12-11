@@ -28,8 +28,13 @@ const documentSchema = new mongoose.Schema(
     },
     storageProvider: {
       type: String,
-      enum: ['r2', 'local'],
-      default: 'local',
+      enum: ['gridfs', 'r2', 'local'],
+      default: 'gridfs',
+      select: false,
+    },
+    gridfsFileId: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null,
       select: false,
     },
     mimeType: {
