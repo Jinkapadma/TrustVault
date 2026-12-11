@@ -132,12 +132,12 @@ export default function DocumentListCard({
       </div>
 
       {isLoading ? (
-        <div className="bg-white rounded-2xl border border-[#D5E2EF] py-16 flex flex-col items-center justify-center gap-3 text-[#52677D] shadow-xs">
+        <div className="bg-white/72 backdrop-blur-sm rounded-2xl border border-[#D5E2EF] py-16 flex flex-col items-center justify-center gap-3 text-[#52677D] shadow-xs">
           <Loader2 className="w-7 h-7 animate-spin text-[#00B8AD]" />
           <span className="text-[15.5px] font-medium">Loading your documents...</span>
         </div>
       ) : documents.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#D5E2EF] py-16 px-6 flex flex-col items-center justify-center text-center gap-3 shadow-xs">
+        <div className="bg-white/72 backdrop-blur-sm rounded-2xl border border-[#D5E2EF] py-16 px-6 flex flex-col items-center justify-center text-center gap-3 shadow-xs">
           <div className="w-14 h-14 rounded-2xl bg-[#EAF2FA] text-[#071F3B] flex items-center justify-center">
             <FolderOpen className="w-7 h-7" />
           </div>
@@ -168,7 +168,7 @@ export default function DocumentListCard({
             return (
               <article
                 key={doc.id}
-                className="tv-card-hover relative bg-white rounded-2xl border border-[#D5E2EF] p-6 shadow-[0_8px_26px_rgba(7,31,59,0.06)] flex flex-col justify-between gap-4"
+                className="tv-card-hover relative bg-white/72 backdrop-blur-sm rounded-2xl border border-[#D5E2EF] p-6 shadow-[0_8px_26px_rgba(7,31,59,0.06)] flex flex-col justify-between gap-4"
               >
                 {/* Top-right 3-dot Menu */}
                 <div className="absolute top-3.5 right-3.5">

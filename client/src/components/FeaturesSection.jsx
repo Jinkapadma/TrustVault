@@ -41,12 +41,11 @@ export default function FeaturesSection({ isVisible = true }) {
     <section
       id="features-section"
       aria-label="TrustVault Features"
-      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-white/70 backdrop-blur-[1px] border-t border-slate-200/80 flex flex-col justify-center py-14 sm:py-16 px-4 sm:px-6 lg:px-10 overflow-hidden"
+      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-white/40 border-t border-slate-200/80 flex flex-col justify-center py-14 sm:py-16 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
       <div
-        className={`tv-reveal ${
-          isVisible ? 'is-visible' : ''
-        } w-full max-w-[1180px] mx-auto flex flex-col gap-10`}
+        className={`tv-reveal ${isVisible ? 'is-visible' : ''
+          } w-full max-w-[1180px] mx-auto flex flex-col gap-10`}
       >
         {/* Header */}
         <div className="flex flex-col items-center text-center max-w-[660px] mx-auto gap-3">
@@ -73,21 +72,19 @@ export default function FeaturesSection({ isVisible = true }) {
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-row flex-wrap items-center justify-between gap-2.5">
                     <div
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-                        feature.isLive
-                          ? 'bg-[#17968B]/12 text-[#149184] border border-[#17968B]/25'
-                          : 'bg-[#0B2240]/8 text-[#0B2240] border border-[#0B2240]/15'
-                      }`}
+                      className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${feature.isLive
+                        ? 'bg-[#17968B]/12 text-[#149184] border border-[#17968B]/25'
+                        : 'bg-[#0B2240]/8 text-[#0B2240] border border-[#0B2240]/15'
+                        }`}
                     >
                       <Icon className="w-6 h-6 tv-icon-hover" />
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap ${
-                        feature.isLive
-                          ? 'bg-[#EFF9F8] text-[#149184] border border-[#8ACBC5]/70'
-                          : 'bg-slate-100 text-slate-600 border border-slate-200'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap ${feature.isLive
+                        ? 'bg-[#EFF9F8] text-[#149184] border border-[#8ACBC5]/70'
+                        : 'bg-slate-100 text-slate-600 border border-slate-200'
+                        }`}
                     >
                       {feature.isLive && (
                         <span

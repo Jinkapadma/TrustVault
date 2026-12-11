@@ -36,7 +36,7 @@ export default function SharedWithMeCard({
   return (
     <section
       aria-label="Shared With Me"
-      className="w-full flex flex-col bg-white rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_30px_rgba(7,31,59,0.06)]"
+      className="w-full flex flex-col bg-white/72 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_30px_rgba(7,31,59,0.06)]"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[#D5E2EF]">
         <div className="flex flex-col gap-1">

@@ -16,9 +16,8 @@ export default function VantaBirdsBackground({ className = '' }) {
       ref={containerRef}
       aria-hidden="true"
       data-vanta-birds={isReady ? 'active' : 'fallback'}
-      className={`pointer-events-none fixed inset-0 z-0 w-full h-full overflow-hidden transition-opacity duration-700 ${
-        isReady ? 'opacity-85' : 'opacity-0'
-      } ${className}`}
+      className={`pointer-events-none fixed inset-0 z-0 w-full h-full overflow-hidden transition-opacity duration-700 ${isReady ? 'opacity-100' : 'opacity-0'
+        } ${className}`}
     />
   );
 }

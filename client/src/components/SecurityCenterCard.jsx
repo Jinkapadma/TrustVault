@@ -341,7 +341,7 @@ export default function SecurityCenterCard() {
         aria-label="Security Test Summary"
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
       >
-        <div className="tv-card-hover bg-white rounded-2xl p-5 border border-[#D5E2EF] shadow-xs flex items-center gap-4">
+        <div className="tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-5 border border-[#D5E2EF] shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
@@ -355,7 +355,7 @@ export default function SecurityCenterCard() {
           </div>
         </div>
 
-        <div className="tv-card-hover bg-white rounded-2xl p-5 border border-[#D5E2EF] shadow-xs flex items-center gap-4">
+        <div className="tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-5 border border-[#D5E2EF] shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
             <ShieldX className="w-6 h-6" />
           </div>
@@ -369,7 +369,7 @@ export default function SecurityCenterCard() {
           </div>
         </div>
 
-        <div className="tv-card-hover bg-white rounded-2xl p-5 border border-[#D5E2EF] shadow-xs flex items-center gap-4">
+        <div className="tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-5 border border-[#D5E2EF] shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
             <Clock className="w-6 h-6" />
           </div>
@@ -383,7 +383,7 @@ export default function SecurityCenterCard() {
           </div>
         </div>
 
-        <div className="tv-card-hover bg-white rounded-2xl p-5 border border-[#D5E2EF] shadow-xs flex items-center gap-4">
+        <div className="tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-5 border border-[#D5E2EF] shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[#EAF2FA] text-[#071F3B] flex items-center justify-center shrink-0">
             <History className="w-6 h-6 text-[#00B8AD]" />
           </div>
@@ -445,7 +445,7 @@ export default function SecurityCenterCard() {
                 key={gate.id}
                 type="button"
                 onClick={() => setCategoryFilter(isSelected ? 'ALL' : gate.id)}
-                className={`tv-card-hover text-left bg-white rounded-2xl p-4.5 border transition-all flex flex-col justify-between gap-3 cursor-pointer ${
+                className={`tv-card-hover text-left bg-white/72 backdrop-blur-sm rounded-2xl p-4.5 border transition-all flex flex-col justify-between gap-3 cursor-pointer ${
                   isSelected
                     ? 'border-[#00B8AD] ring-2 ring-[#00B8AD]/25 shadow-md'
                     : 'border-[#D5E2EF] shadow-xs'
@@ -474,7 +474,7 @@ export default function SecurityCenterCard() {
         {/* Test Results Panel */}
         <section
           aria-label="Test Results"
-          className="xl:col-span-8 bg-white rounded-2xl p-5 sm:p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-4"
+          className="xl:col-span-8 bg-white/72 backdrop-blur-sm rounded-2xl p-5 sm:p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-4"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#D5E2EF]">
             <div>
@@ -609,7 +609,7 @@ export default function SecurityCenterCard() {
           {/* Threat Coverage Card */}
           <section
             aria-label="Threat Coverage"
-            className="bg-white rounded-2xl p-5 sm:p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-4"
+            className="bg-white/72 backdrop-blur-sm rounded-2xl p-5 sm:p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-4"
           >
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-5 h-5 text-[#00B8AD]" />
@@ -652,7 +652,7 @@ export default function SecurityCenterCard() {
           {/* Security Report Card */}
           <section
             aria-label="Security Report"
-            className="bg-white rounded-2xl p-5 sm:p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-4"
+            className="bg-white/72 backdrop-blur-sm rounded-2xl p-5 sm:p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-4"
           >
             <div className="flex items-center gap-2.5">
               <FileText className="w-5 h-5 text-[#00B8AD]" />
@@ -687,7 +687,7 @@ export default function SecurityCenterCard() {
           {/* Test Execution History */}
           <section
             aria-label="Test Execution History"
-            className="bg-white rounded-2xl p-5 sm:p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3.5"
+            className="bg-white/72 backdrop-blur-sm rounded-2xl p-5 sm:p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3.5"
           >
             <div className="flex items-center gap-2.5">
               <History className="w-5 h-5 text-[#00B8AD]" />

@@ -10,7 +10,7 @@ import {
 
 export default function AuditDocsView({ onBack }) {
   return (
-    <div className="min-h-screen bg-[#EAF2FA]/80 text-[#102A43] py-8 px-4 sm:px-6 lg:px-10">
+    <div className="min-h-screen bg-[#F8FAFC]/35 text-[#102A43] py-8 px-4 sm:px-6 lg:px-10">
       <div className="max-w-4xl mx-auto flex flex-col gap-6">
         <div>
           <button
@@ -45,7 +45,7 @@ export default function AuditDocsView({ onBack }) {
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <section className="bg-white rounded-2xl p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3">
+          <section className="bg-white/75 backdrop-blur-sm rounded-2xl p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3">
             <div className="flex items-center gap-2.5 text-[#071F3B] font-bold text-lg">
               <GitCommitHorizontal className="w-5 h-5 text-[#00B8AD]" />
               <h2>Cryptographic Hash Chaining</h2>
@@ -58,7 +58,7 @@ export default function AuditDocsView({ onBack }) {
             </p>
           </section>
 
-          <section className="bg-white rounded-2xl p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3">
+          <section className="bg-white/75 backdrop-blur-sm rounded-2xl p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3">
             <div className="flex items-center gap-2.5 text-[#071F3B] font-bold text-lg">
               <Lock className="w-5 h-5 text-[#00B8AD]" />
               <h2>Independent Checkpoints</h2>
@@ -70,7 +70,7 @@ export default function AuditDocsView({ onBack }) {
             </p>
           </section>
 
-          <section className="bg-white rounded-2xl p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3">
+          <section className="bg-white/75 backdrop-blur-sm rounded-2xl p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3">
             <div className="flex items-center gap-2.5 text-[#071F3B] font-bold text-lg">
               <FileCheck2 className="w-5 h-5 text-[#00B8AD]" />
               <h2>Scoped Access &amp; Safe CSV Export</h2>
@@ -82,7 +82,7 @@ export default function AuditDocsView({ onBack }) {
             </p>
           </section>
 
-          <section className="bg-white rounded-2xl p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3">
+          <section className="bg-white/75 backdrop-blur-sm rounded-2xl p-6 border border-[#D5E2EF] shadow-xs flex flex-col gap-3">
             <div className="flex items-center gap-2.5 text-[#071F3B] font-bold text-lg">
               <AlertTriangle className="w-5 h-5 text-amber-500" />
               <h2>Security Scope &amp; Limitations</h2>

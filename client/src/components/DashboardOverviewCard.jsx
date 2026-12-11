@@ -50,7 +50,7 @@ export default function DashboardOverviewCard({
 
   return (
     <div className="w-full flex flex-col gap-7">
-      <div className="tv-card-hover rounded-2xl bg-white border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <div className="tv-card-hover rounded-2xl bg-white/72 backdrop-blur-sm border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div className="flex items-start sm:items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-[#071F3B] text-[#00D4C7] flex items-center justify-center shrink-0">
             <ShieldCheck className="w-7 h-7" />
@@ -83,7 +83,7 @@ export default function DashboardOverviewCard({
               key={item.label}
               type="button"
               onClick={() => onNavigate(item.tab)}
-              className="group tv-card-hover text-left bg-gradient-to-br from-white via-white to-[#EAF5FC] rounded-2xl border border-[#D5E2EF] p-6 shadow-[0_8px_24px_rgba(7,31,59,0.06)] flex items-center justify-between gap-4 cursor-pointer"
+              className="group tv-card-hover text-left bg-gradient-to-br from-white/80 via-white/72 to-[#EAF5FC]/75 backdrop-blur-sm rounded-2xl border border-[#D5E2EF] p-6 shadow-[0_8px_24px_rgba(7,31,59,0.06)] flex items-center justify-between gap-4 cursor-pointer"
             >
               <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-bold text-[#52677D] uppercase tracking-wider">

@@ -49,7 +49,7 @@ export default function DashboardTopbar({
   const initials = getInitials(user?.fullName);
 
   return (
-    <header className="shrink-0 z-30 h-[72px] w-full bg-white border-b border-[#D5E2EF] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shadow-[0_2px_10px_rgba(7,31,59,0.04)]">
+    <header className="shrink-0 z-30 h-[72px] w-full bg-white/75 backdrop-blur-md border-b border-[#D5E2EF] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shadow-[0_2px_10px_rgba(7,31,59,0.04)]">
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <button
           type="button"

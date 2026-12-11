@@ -27,7 +27,7 @@ export default function SettingsCard({ user, storageInfo }) {
       {/* Account Profile Card */}
       <section
         aria-label="Account Profile"
-        className="tv-card-hover w-full bg-white rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_30px_rgba(7,31,59,0.06)]"
+        className="tv-card-hover w-full bg-white/72 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_30px_rgba(7,31,59,0.06)]"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[#D5E2EF]">
           <div className="flex flex-col gap-1">
@@ -93,7 +93,7 @@ export default function SettingsCard({ user, storageInfo }) {
       {/* Session & Storage Cards Row */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Session & CSRF Protection */}
-        <div className="group tv-card-hover bg-white rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col justify-between gap-5">
+        <div className="group tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col justify-between gap-5">
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-4">
               <div className="w-13 h-13 rounded-2xl bg-[#00B8AD]/15 border border-[#00B8AD]/35 text-[#008C83] flex items-center justify-center shrink-0">
@@ -128,7 +128,7 @@ export default function SettingsCard({ user, storageInfo }) {
         </div>
 
         {/* Private Document Storage */}
-        <div className="group tv-card-hover bg-white rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col justify-between gap-5">
+        <div className="group tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col justify-between gap-5">
           <div className="flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-4">

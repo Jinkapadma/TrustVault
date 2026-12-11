@@ -11,7 +11,7 @@ export default function StorageUsageCard({ storageInfo, isLoading = false }) {
   const barWidth = hasData ? Math.min(100, Math.max(usedBytes > 0 ? 3 : 0, rawPct)) : 0;
 
   return (
-    <div className="tv-card-hover relative overflow-hidden w-full lg:w-[360px] shrink-0 rounded-2xl bg-white border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] p-6 sm:p-7 flex flex-col justify-between gap-4">
+    <div className="tv-card-hover relative overflow-hidden w-full lg:w-[360px] shrink-0 rounded-2xl bg-white/72 backdrop-blur-sm border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] p-6 sm:p-7 flex flex-col justify-between gap-4">
       <Database
         aria-hidden="true"
         className="pointer-events-none absolute right-5 top-5 w-16 h-16 text-[#10365B]/10"

@@ -85,12 +85,11 @@ export default function AboutSection({ isVisible = true, onBackToHome }) {
     <section
       id="about-section"
       aria-label="About TrustVault"
-      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-[#F8FAFC]/75 backdrop-blur-[1px] border-t border-slate-200/80 flex flex-col justify-center py-12 sm:py-16 px-4 sm:px-6 lg:px-10"
+      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-[#F8FAFC]/45 border-t border-slate-200/80 flex flex-col justify-center py-12 sm:py-16 px-4 sm:px-6 lg:px-10"
     >
       <div
-        className={`tv-reveal ${
-          isVisible ? 'is-visible' : ''
-        } w-full max-w-[1180px] mx-auto flex flex-col gap-10`}
+        className={`tv-reveal ${isVisible ? 'is-visible' : ''
+          } w-full max-w-[1180px] mx-auto flex flex-col gap-10`}
       >
         {/* Top Row: Heading, Intro, and Security Illustration */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">

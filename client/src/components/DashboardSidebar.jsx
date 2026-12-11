@@ -30,7 +30,7 @@ export default function DashboardSidebar({
   onCloseMobile,
 }) {
   const sidebarBody = (
-    <div className="h-full w-[268px] bg-gradient-to-b from-[#071F3B] via-[#0B2A4E] to-[#071F3B] text-white flex flex-col justify-between select-none border-r border-white/10">
+    <div className="h-full w-[268px] bg-gradient-to-b from-[#071F3B]/94 via-[#0B2A4E]/94 to-[#071F3B]/94 backdrop-blur-sm text-white flex flex-col justify-between select-none border-r border-white/10">
       {/* Top Branding + Nav */}
       <div className="flex flex-col">
         <div className="h-[72px] px-5 flex items-center justify-between border-b border-white/12 bg-[#071F3B]/60">

@@ -141,8 +141,8 @@ export default function DocumentUploadCard({ onUploadSuccess }) {
         onDrop={handleDrop}
         className={`w-full rounded-2xl border-2 border-dashed px-6 py-7 sm:px-9 transition-colors flex flex-col justify-center gap-4 ${
           isDragging
-            ? 'border-[#00B8AD] bg-[#D9F6F4]'
-            : 'border-[#00B8AD]/70 bg-white/90 hover:border-[#00B8AD] hover:bg-[#F2FCFB]'
+            ? 'border-[#00B8AD] bg-[#D9F6F4]/85 backdrop-blur-sm'
+            : 'border-[#00B8AD]/70 bg-white/72 backdrop-blur-sm hover:border-[#00B8AD] hover:bg-[#F2FCFB]/80'
         }`}
       >
         <input

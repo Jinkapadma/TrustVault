@@ -16,9 +16,9 @@ function isWebGLSupported() {
     const canvas = document.createElement('canvas');
     return Boolean(
       window.WebGLRenderingContext &&
-        (canvas.getContext('webgl2') ||
-          canvas.getContext('webgl') ||
-          canvas.getContext('experimental-webgl'))
+      (canvas.getContext('webgl2') ||
+        canvas.getContext('webgl') ||
+        canvas.getContext('experimental-webgl'))
     );
   } catch {
     return false;
@@ -205,15 +205,16 @@ export default function useVantaBirds(containerRef) {
           minWidth: 200.0,
           scale: 1.0,
           scaleMobile: 1.0,
-          backgroundColor: 0xd6e3ef,
-          color1: 0x7457,
-          color2: 0xf9f9f9,
-          wingSpan: isMobile ? 32.0 : 40.0,
-          speedLimit: isMobile ? 6.5 : 10.0,
+          backgroundColor: 0xf8fafc,
+          color1: 0x00968c,
+          color2: 0x34123a,
+          colorMode: 'varianceGradient',
+          wingSpan: isMobile ? 34.0 : 40.0,
+          speedLimit: isMobile ? 6.5 : 9.0,
           separation: 17.0,
           alignment: 19.0,
           cohesion: 13.0,
-          backgroundAlpha: 0.11,
+          backgroundAlpha: 0.0,
           quantity: isMobile ? 3.0 : 4.0,
         });
 

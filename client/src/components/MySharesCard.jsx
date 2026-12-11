@@ -228,7 +228,7 @@ export default function MySharesCard({
       {/* Main Shared Documents List Card */}
       <section
         aria-label="Shared Documents"
-        className="w-full bg-white rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_30px_rgba(7,31,59,0.06)] flex flex-col gap-5"
+        className="w-full bg-white/72 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_30px_rgba(7,31,59,0.06)] flex flex-col gap-5"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#D5E2EF]">
           <h2 className="text-[21px] sm:text-[23px] font-bold text-[#071F3B]">
@@ -428,7 +428,7 @@ export default function MySharesCard({
         {/* Bottom Left: Shared With Me Quick List */}
         <section
           aria-label="Shared With Me Summary"
-          className="tv-card-hover bg-white rounded-2xl p-6 sm:p-7 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col gap-4"
+          className="tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-6 sm:p-7 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col gap-4"
         >
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#D5E2EF]">
             <div className="flex items-center gap-2.5">
@@ -530,7 +530,7 @@ export default function MySharesCard({
         <section
           id="inline-share-panel"
           aria-label="Share a Document"
-          className="tv-card-hover bg-white rounded-2xl p-6 sm:p-7 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col gap-4"
+          className="tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-6 sm:p-7 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col gap-4"
         >
           <div className="flex items-center gap-3 pb-3 border-b border-[#D5E2EF]">
             <div className="w-9 h-9 rounded-xl bg-[#00B8AD] text-white flex items-center justify-center shrink-0">

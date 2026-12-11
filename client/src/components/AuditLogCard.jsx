@@ -147,7 +147,7 @@ function StatCard({ label, value, trend, Icon, iconBg, isLoading, hasError }) {
   const isPositiveOrZero = trend >= 0;
 
   return (
-    <div className="tv-card-hover bg-white rounded-2xl p-5 border border-[#D5E2EF] shadow-[0_6px_20px_rgba(7,31,59,0.05)] flex items-center gap-4">
+    <div className="tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-5 border border-[#D5E2EF] shadow-[0_6px_20px_rgba(7,31,59,0.05)] flex items-center gap-4">
       <div
         className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${iconBg}`}
       >
@@ -651,7 +651,7 @@ export default function AuditLogCard({
       {/* Filter & Export Controls Bar */}
       <section
         aria-label="Audit Filters"
-        className="w-full bg-white rounded-2xl p-4 sm:p-5 border border-[#D5E2EF] shadow-[0_6px_18px_rgba(7,31,59,0.04)] flex flex-col gap-3"
+        className="w-full bg-white/72 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-[#D5E2EF] shadow-[0_6px_18px_rgba(7,31,59,0.04)] flex flex-col gap-3"
       >
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -851,7 +851,7 @@ export default function AuditLogCard({
         {/* Activity Timeline */}
         <section
           aria-label="Activity Timeline"
-          className="xl:col-span-8 bg-white rounded-2xl p-5 sm:p-7 border border-[#D5E2EF] shadow-[0_8px_24px_rgba(7,31,59,0.05)] flex flex-col gap-5"
+          className="xl:col-span-8 bg-white/72 backdrop-blur-sm rounded-2xl p-5 sm:p-7 border border-[#D5E2EF] shadow-[0_8px_24px_rgba(7,31,59,0.05)] flex flex-col gap-5"
         >
           <div className="flex items-center justify-between pb-4 border-b border-[#D5E2EF]">
             <div className="flex items-center gap-2.5">
@@ -987,7 +987,7 @@ export default function AuditLogCard({
           {/* Security Overview Card */}
           <section
             aria-label="Security Overview"
-            className="bg-white rounded-2xl p-6 border border-[#D5E2EF] shadow-[0_8px_24px_rgba(7,31,59,0.05)] flex flex-col gap-5"
+            className="bg-white/72 backdrop-blur-sm rounded-2xl p-6 border border-[#D5E2EF] shadow-[0_8px_24px_rgba(7,31,59,0.05)] flex flex-col gap-5"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -1160,7 +1160,7 @@ export default function AuditLogCard({
           {/* Quick Actions Card */}
           <section
             aria-label="Quick Actions"
-            className="bg-white rounded-2xl p-6 border border-[#D5E2EF] shadow-[0_8px_24px_rgba(7,31,59,0.05)] flex flex-col gap-4"
+            className="bg-white/72 backdrop-blur-sm rounded-2xl p-6 border border-[#D5E2EF] shadow-[0_8px_24px_rgba(7,31,59,0.05)] flex flex-col gap-4"
           >
             <div className="flex items-center gap-2">
               <Zap className="w-5 h-5 text-[#00B8AD]" />

@@ -45,12 +45,11 @@ export default function ContactSection({ isVisible = true }) {
     <section
       id="contact-section"
       aria-label="Contact TrustVault"
-      className="relative w-full min-h-[calc(100vh-14rem)] scroll-mt-16 bg-[#EAF2FA]/60 backdrop-blur-[1px] border-t border-slate-200/80 flex flex-col justify-center py-14 sm:py-16 px-4 sm:px-6 lg:px-10"
+      className="relative w-full min-h-[calc(100vh-14rem)] scroll-mt-16 bg-[#F8FAFC]/40 border-t border-slate-200/80 flex flex-col justify-center py-14 sm:py-16 px-4 sm:px-6 lg:px-10"
     >
       <div
-        className={`tv-reveal ${
-          isVisible ? 'is-visible' : ''
-        } w-full max-w-[760px] mx-auto flex flex-col gap-8`}
+        className={`tv-reveal ${isVisible ? 'is-visible' : ''
+          } w-full max-w-[760px] mx-auto flex flex-col gap-8`}
       >
         <div className="flex flex-col items-center text-center gap-2.5">
           <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#17968B]/10 text-[#149184] border border-[#17968B]/20">
