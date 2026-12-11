@@ -41,7 +41,7 @@ export default function FeaturesSection({ isVisible = true }) {
     <section
       id="features-section"
       aria-label="TrustVault Features"
-      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-white/62 backdrop-blur-[2px] border-t border-slate-200/80 flex flex-col justify-center py-14 sm:py-16 px-4 sm:px-6 lg:px-10 overflow-hidden"
+      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-white border-t border-slate-200/80 flex flex-col justify-center py-14 sm:py-16 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
       <div
         className={`tv-reveal ${

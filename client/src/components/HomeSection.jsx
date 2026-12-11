@@ -2,6 +2,7 @@ import React from 'react';
 import { Lock, Users, ShieldCheck } from 'lucide-react';
 import { ShieldMark } from './TrustVaultLogo';
 import VaultHeroIllustration from './VaultHeroIllustration';
+import WaveBackground from './WaveBackground';
 import AuthPanel from './AuthPanel';
 
 const VALUE_PILLARS = [
@@ -37,8 +38,9 @@ export default function HomeSection({
     <section
       id="home-section"
       aria-label="TrustVault Home"
-      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-transparent overflow-hidden flex flex-col justify-center py-8 pb-20 sm:py-12 sm:pb-28"
+      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 trustvault-hero-bg overflow-hidden flex flex-col justify-center py-8 pb-20 sm:py-12 sm:pb-28"
     >
+      <WaveBackground />
 
       <div className="relative z-10 w-full max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-10">
         <div
