@@ -364,7 +364,7 @@ export default function DashboardPage({ user, onLoggedOut, onOpenAuditDocs }) {
         />
 
         <div className="flex-1 overflow-y-auto">
-          <main className="w-[94%] max-w-[1680px] mx-auto px-2 sm:px-4 lg:px-6 py-7 sm:py-9 flex flex-col gap-7">
+          <main className="w-full sm:w-[95%] max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 py-5 sm:py-8 pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col gap-6 sm:gap-7">
           {activeTab !== 'audit-log' && activeTab !== 'security-center' && (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex flex-col gap-1">

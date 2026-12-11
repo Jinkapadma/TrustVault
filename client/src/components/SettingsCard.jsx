@@ -8,7 +8,11 @@ import {
   HardDrive,
   Cloud,
   CheckCircle2,
+  Smartphone,
+  Download,
 } from 'lucide-react';
+import usePwaInstall from '../hooks/usePwaInstall';
+import PwaInstallModal from './PwaInstallModal';
 
 export default function SettingsCard({ user, storageInfo }) {
   const formattedDate = user?.createdAt
@@ -22,6 +26,7 @@ export default function SettingsCard({ user, storageInfo }) {
   const hasStorageInfo = Boolean(storageInfo);
   const isGridFsStorage = storageInfo?.provider === 'gridfs';
   const isCloudStorage = Boolean(storageInfo?.isCloud || isGridFsStorage);
+  const pwa = usePwaInstall();
 
   return (
     <div className="w-full flex flex-col gap-7">
@@ -223,6 +228,59 @@ export default function SettingsCard({ user, storageInfo }) {
           </div>
         </div>
       </section>
+
+      {/* Mobile & Desktop App Install Card */}
+      <section
+        aria-label="Downloadable App"
+        className="group tv-card-hover bg-white/72 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-[#D5E2EF] shadow-[0_10px_28px_rgba(7,31,59,0.06)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5"
+      >
+        <div className="flex items-start sm:items-center gap-4">
+          <div className="w-13 h-13 rounded-2xl bg-[#071F3B] text-[#00D4C7] flex items-center justify-center shrink-0">
+            <Smartphone className="w-6 h-6 tv-icon-hover" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h3 className="text-[19px] sm:text-[21px] font-bold text-[#071F3B]">
+                TrustVault Mobile &amp; Desktop App
+              </h3>
+              <span
+                className={`inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold ${
+                  pwa.isInstalled
+                    ? 'bg-[#E6FAF8] text-[#008C83] border border-[#00B8AD]/40'
+                    : 'bg-[#EAF2FA] text-[#071F3B] border border-[#D5E2EF]'
+                }`}
+              >
+                {pwa.isInstalled ? 'Installed App Mode' : 'Ready to Install'}
+              </span>
+            </div>
+            <p className="text-[15px] text-[#52677D] leading-relaxed">
+              Install TrustVault on your Android phone, iPhone, or desktop for quick launch and full-screen mobile workspace access.
+            </p>
+          </div>
+        </div>
+
+        {!pwa.isInstalled && (
+          <button
+            type="button"
+            onClick={pwa.promptInstall}
+            className="tv-btn-hover inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#00B8AD] hover:bg-[#009E95] text-white text-sm font-semibold shadow-sm cursor-pointer shrink-0"
+          >
+            <Download className="w-4 h-4 shrink-0" />
+            <span>Install App</span>
+          </button>
+        )}
+      </section>
+
+      <PwaInstallModal
+        isOpen={pwa.installGuideOpen}
+        onClose={pwa.closeInstallGuide}
+        canNativePrompt={pwa.canNativePrompt}
+        isIos={pwa.isIos}
+        isAndroid={pwa.isAndroid}
+        isSecure={pwa.isSecure}
+        isInstalled={pwa.isInstalled}
+        onTriggerNativeInstall={pwa.promptInstall}
+      />
     </div>
   );
 }

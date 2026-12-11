@@ -9,7 +9,10 @@ import {
   ShieldCheck,
   Search,
   X,
+  Download,
 } from 'lucide-react';
+import usePwaInstall from '../hooks/usePwaInstall';
+import PwaInstallModal from './PwaInstallModal';
 
 function getInitials(fullName = '') {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -29,6 +32,7 @@ export default function DashboardTopbar({
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const pwa = usePwaInstall();
 
   const notifRef = useRef(null);
   const userMenuRef = useRef(null);
@@ -85,7 +89,19 @@ export default function DashboardTopbar({
         )}
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4">
+        {!pwa.isInstalled && (
+          <button
+            type="button"
+            onClick={pwa.promptInstall}
+            aria-label="Install TrustVault App"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#00B8AD]/45 bg-[#E6FAF8] hover:bg-[#00B8AD] hover:text-white text-[#008C83] text-xs font-bold transition-colors cursor-pointer shrink-0"
+          >
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden md:inline">Install App</span>
+            <span className="md:hidden">App</span>
+          </button>
+        )}
         {/* Notifications Bell */}
         <div ref={notifRef} className="relative">
           <button
@@ -106,7 +122,7 @@ export default function DashboardTopbar({
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-[#D5E2EF] shadow-xl p-4 z-40">
+            <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white border border-[#D5E2EF] shadow-xl p-4 z-40">
               <div className="flex items-center justify-between pb-2.5 border-b border-[#D5E2EF]/70">
                 <span className="text-xs font-bold text-[#071F3B] uppercase tracking-wider">
                   Workspace Activity
@@ -165,13 +181,27 @@ export default function DashboardTopbar({
           </button>
 
           {userMenuOpen && (
-            <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-[#D5E2EF] shadow-xl py-2 z-40">
+            <div className="absolute right-0 mt-2 w-[min(15rem,calc(100vw-2rem))] rounded-2xl bg-white border border-[#D5E2EF] shadow-xl py-2 z-40">
               <div className="px-4 py-2.5 border-b border-[#D5E2EF]/70">
                 <p className="text-[15px] font-bold text-[#071F3B] truncate">
                   {user?.fullName}
                 </p>
                 <p className="text-xs text-[#52677D] truncate">{user?.email}</p>
               </div>
+
+              {!pwa.isInstalled && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    pwa.promptInstall();
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm font-medium text-[#102A43] hover:bg-[#EAF2FA] flex items-center gap-2.5 cursor-pointer"
+                >
+                  <Download className="w-4 h-4 text-[#00B8AD]" />
+                  <span>Install App</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -200,6 +230,16 @@ export default function DashboardTopbar({
           )}
         </div>
       </div>
+      <PwaInstallModal
+        isOpen={pwa.installGuideOpen}
+        onClose={pwa.closeInstallGuide}
+        canNativePrompt={pwa.canNativePrompt}
+        isIos={pwa.isIos}
+        isAndroid={pwa.isAndroid}
+        isSecure={pwa.isSecure}
+        isInstalled={pwa.isInstalled}
+        onTriggerNativeInstall={pwa.promptInstall}
+      />
     </header>
   );
 }

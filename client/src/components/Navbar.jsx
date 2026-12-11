@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { LogOut, Menu, X, Loader2 } from 'lucide-react';
+import { LogOut, Menu, X, Loader2, Download } from 'lucide-react';
 import TrustVaultLogo from './TrustVaultLogo';
+import usePwaInstall from '../hooks/usePwaInstall';
+import PwaInstallModal from './PwaInstallModal';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', targetId: 'home-section' },
@@ -20,6 +22,7 @@ export default function Navbar({
   isLoggingOut = false,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pwa = usePwaInstall();
 
   const handleNavClick = (item) => {
     setMobileMenuOpen(false);
@@ -66,6 +69,16 @@ export default function Navbar({
             </nav>
 
             <div className="hidden md:flex items-center gap-2 lg:gap-2.5 shrink-0">
+              {!pwa.isInstalled && (
+                <button
+                  type="button"
+                  onClick={pwa.promptInstall}
+                  className="tv-btn-hover inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-[#0B2240] hover:bg-slate-50 hover:border-[#17968B] text-[13px] font-semibold whitespace-nowrap cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#17968B] shrink-0" />
+                  <span>Install App</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onSignInClick}
@@ -90,15 +103,27 @@ export default function Navbar({
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden inline-flex items-center justify-center shrink-0 p-2 rounded-lg text-[#0B2240] hover:bg-slate-100 transition-colors cursor-pointer"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            <div className="md:hidden flex items-center gap-2 shrink-0">
+              {!pwa.isInstalled && (
+                <button
+                  type="button"
+                  onClick={pwa.promptInstall}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#8ACBC5] bg-[#EFF9F8] text-[#149184] text-xs font-bold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>Install</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className="inline-flex items-center justify-center shrink-0 p-2 rounded-lg text-[#0B2240] hover:bg-slate-100 transition-colors cursor-pointer"
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </>
         ) : (
           <div className="flex flex-row items-center gap-3 min-w-0">
@@ -167,9 +192,33 @@ export default function Navbar({
             >
               Sign Up
             </button>
+            {!pwa.isInstalled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  pwa.promptInstall();
+                }}
+                className="tv-btn-hover w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-200 text-[#0B2240] font-semibold text-sm hover:bg-slate-50 cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-[#17968B] shrink-0" />
+                <span>Download Mobile App</span>
+              </button>
+            )}
           </div>
         </div>
       )}
+
+      <PwaInstallModal
+        isOpen={pwa.installGuideOpen}
+        onClose={pwa.closeInstallGuide}
+        canNativePrompt={pwa.canNativePrompt}
+        isIos={pwa.isIos}
+        isAndroid={pwa.isAndroid}
+        isSecure={pwa.isSecure}
+        isInstalled={pwa.isInstalled}
+        onTriggerNativeInstall={pwa.promptInstall}
+      />
     </header>
   );
 }

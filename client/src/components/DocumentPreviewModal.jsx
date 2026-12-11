@@ -73,7 +73,7 @@ export default function DocumentPreviewModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[960px] h-[85vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-[960px] h-[90dvh] sm:h-[85dvh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Modal Header */}
         <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-[#F8FBFE]">

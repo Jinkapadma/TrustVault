@@ -658,15 +658,15 @@ export default function AuditLogCard({
         className="w-full bg-white/72 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-[#D5E2EF] shadow-[0_6px_18px_rgba(7,31,59,0.04)] flex flex-col gap-3"
       >
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="w-full xl:w-auto flex flex-wrap items-center gap-2.5 sm:gap-3">
             {/* Time Range */}
-            <div className="relative flex items-center">
+            <div className="relative flex items-center w-full sm:w-auto min-w-0">
               <Calendar className="w-4 h-4 text-[#00B8AD] absolute left-3.5 pointer-events-none" />
               <select
                 aria-label="Filter audit logs by time range"
                 value={range}
                 onChange={(e) => handleFilterChange(setRange)(e.target.value)}
-                className="h-10.5 pl-10 pr-8 rounded-xl bg-[#F4F8FC] border border-[#D5E2EF] text-sm font-semibold text-[#102A43] focus:outline-none focus:border-[#00B8AD] cursor-pointer"
+                className="h-10.5 w-full sm:w-auto pl-10 pr-8 rounded-xl bg-[#F4F8FC] border border-[#D5E2EF] text-sm font-semibold text-[#102A43] focus:outline-none focus:border-[#00B8AD] cursor-pointer"
               >
                 <option value="24h">Last 24 Hours</option>
                 <option value="7d">Last 7 Days</option>
@@ -677,13 +677,13 @@ export default function AuditLogCard({
             </div>
 
             {/* Category */}
-            <div className="relative flex items-center">
+            <div className="relative flex items-center w-full sm:w-auto min-w-0">
               <Filter className="w-4 h-4 text-[#00B8AD] absolute left-3.5 pointer-events-none" />
               <select
                 aria-label="Filter audit logs by event category"
                 value={category}
                 onChange={(e) => handleFilterChange(setCategory)(e.target.value)}
-                className="h-10.5 pl-10 pr-8 rounded-xl bg-[#F4F8FC] border border-[#D5E2EF] text-sm font-semibold text-[#102A43] focus:outline-none focus:border-[#00B8AD] cursor-pointer"
+                className="h-10.5 w-full sm:w-auto pl-10 pr-8 rounded-xl bg-[#F4F8FC] border border-[#D5E2EF] text-sm font-semibold text-[#102A43] focus:outline-none focus:border-[#00B8AD] cursor-pointer"
               >
                 <option value="all">All Events</option>
                 <option value="login">Login Events</option>
@@ -697,13 +697,13 @@ export default function AuditLogCard({
             </div>
 
             {/* User Scope */}
-            <div className="relative flex items-center">
+            <div className="relative flex items-center w-full sm:w-auto min-w-0">
               <Users className="w-4 h-4 text-[#00B8AD] absolute left-3.5 pointer-events-none" />
               <select
                 aria-label="Filter audit logs by user"
                 value={selectedUserId}
                 onChange={(e) => handleFilterChange(setSelectedUserId)(e.target.value)}
-                className="h-10.5 pl-10 pr-8 rounded-xl bg-[#F4F8FC] border border-[#D5E2EF] text-sm font-semibold text-[#102A43] max-w-[240px] focus:outline-none focus:border-[#00B8AD] cursor-pointer"
+                className="h-10.5 w-full sm:w-auto sm:max-w-[240px] pl-10 pr-8 rounded-xl bg-[#F4F8FC] border border-[#D5E2EF] text-sm font-semibold text-[#102A43] focus:outline-none focus:border-[#00B8AD] cursor-pointer"
               >
                 <option value="all">All Users</option>
                 {(summary.actors || []).map((actorItem) => (
@@ -715,7 +715,7 @@ export default function AuditLogCard({
             </div>
 
             {/* Search by Document or Actor */}
-            <div className="relative flex items-center">
+            <div className="relative flex items-center w-full sm:w-auto min-w-0">
               <Search className="w-4 h-4 text-[#52677D] absolute left-3.5 pointer-events-none" />
               <input
                 type="search"
@@ -726,7 +726,7 @@ export default function AuditLogCard({
                 }}
                 placeholder="Filter by document or email..."
                 aria-label="Filter audit logs by document name or actor email"
-                className="h-10.5 pl-9 pr-3.5 w-56 rounded-xl bg-[#F4F8FC] border border-[#D5E2EF] text-sm text-[#102A43] placeholder-[#7B8FA3] focus:outline-none focus:border-[#00B8AD]"
+                className="h-10.5 pl-9 pr-3.5 w-full sm:w-56 rounded-xl bg-[#F4F8FC] border border-[#D5E2EF] text-sm text-[#102A43] placeholder-[#7B8FA3] focus:outline-none focus:border-[#00B8AD]"
               />
             </div>
 
@@ -939,7 +939,7 @@ export default function AuditLogCard({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-3 pl-13 sm:pl-0 shrink-0">
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3 pl-0 sm:pl-0 shrink-0">
                         <span className="text-[12.5px] font-medium text-[#52677D] whitespace-nowrap">
                           {formatDateTime(entry.timestamp)}
                         </span>
