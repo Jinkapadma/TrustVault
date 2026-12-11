@@ -38,6 +38,7 @@ import {
   fetchAuditLogs,
   fetchAuditSummary,
   verifyAuditLogsChain,
+  verifyScopedAuditLogsChain,
 } from '../services/api';
 
 function getActionPresentation(action = '') {
@@ -495,7 +496,10 @@ export default function AuditLogCard({
     setVerifyError('');
     setActionNotice('');
     try {
-      const result = await verifyAuditLogsChain();
+      const result =
+        user?.role === 'admin'
+          ? await verifyAuditLogsChain()
+          : await verifyScopedAuditLogsChain();
       setVerifyResult(result);
       loadAuditData(page);
     } catch (err) {
@@ -505,7 +509,7 @@ export default function AuditLogCard({
         setVerifyError(
           extractSyncErrorMessage(
             err,
-            'Administrator privileges are required to run full-chain verification.'
+            'Unable to verify audit chain integrity right now.'
           )
         );
       }
@@ -994,11 +998,26 @@ export default function AuditLogCard({
                 <ShieldCheck className="w-5 h-5 text-[#00B8AD]" />
                 <h2 className="text-xl font-bold text-[#071F3B]">Security Overview</h2>
               </div>
-              {user?.role === 'admin' && (
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#EAF2FA] text-[#071F3B]">
-                  Admin Verifier
-                </span>
-              )}
+              <div className="flex items-center gap-2">
+                {user?.role === 'admin' && (
+                  <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#EAF2FA] text-[#071F3B]">
+                    Admin Verifier
+                  </span>
+                )}
+                <button
+                  type="button"
+                  disabled={isVerifying}
+                  onClick={handleVerifyChain}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#00B8AD]/50 bg-[#E6FAF8] hover:bg-[#00B8AD] hover:text-white text-[#008C83] text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {isVerifying ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isVerifying ? 'Checking...' : 'Check Now'}</span>
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col sm:flex-row xl:flex-row items-center gap-5">

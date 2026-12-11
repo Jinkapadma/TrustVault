@@ -441,6 +441,41 @@ async function verifyAuditChain(options = {}) {
   };
 }
 
+async function verifyScopedAuditChain({ scopeQuery = {}, verifierUser = null } = {}) {
+  const [fullReport, scopedRecords] = await Promise.all([
+    verifyAuditChain({ verifierUser, persistCheckpointResult: false }),
+    AuditLog.find(scopeQuery).select('_id sequence entryHash').lean(),
+  ]);
+
+  const scopedIdSet = new Set(scopedRecords.map((r) => String(r._id)));
+  const scopedChainedCount = scopedRecords.filter(
+    (r) => r.sequence != null && Boolean(r.entryHash)
+  ).length;
+
+  const safeFailures = (fullReport.failures || []).map((fail) => {
+    if (fail.id && scopedIdSet.has(String(fail.id))) {
+      return fail;
+    }
+    return {
+      sequence: fail.sequence ?? null,
+      id: null,
+      reason: fail.reason?.toLowerCase().includes('missing')
+        ? 'Missing audit record or chain gap detected.'
+        : 'Audit chain integrity mismatch detected.',
+    };
+  });
+
+  return {
+    scope: 'SCOPED_USER',
+    valid: fullReport.valid,
+    totalRecords: scopedRecords.length,
+    verifiedCount: scopedChainedCount,
+    failures: safeFailures,
+    missingCount: fullReport.missingCount,
+    verifiedAt: fullReport.verifiedAt,
+  };
+}
+
 module.exports = {
   AUDIT_ACTIONS,
   AUDIT_RESULTS,
@@ -455,4 +490,5 @@ module.exports = {
   recordAuditEvent,
   recordSecurityEventSafe,
   verifyAuditChain,
+  verifyScopedAuditChain,
 };

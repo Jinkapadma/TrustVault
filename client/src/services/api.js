@@ -267,6 +267,11 @@ export async function verifyAuditLogsChain() {
   return response.data;
 }
 
+export async function verifyScopedAuditLogsChain() {
+  const response = await api.get('/audit-logs/verify-scoped');
+  return response.data;
+}
+
 export async function exportAuditLogsCsv(params = {}) {
   const response = await api.get('/audit-logs/export', {
     params,

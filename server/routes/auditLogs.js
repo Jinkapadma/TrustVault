@@ -13,6 +13,7 @@ const {
   recordAuditEvent,
   recordSecurityEventSafe,
   verifyAuditChain,
+  verifyScopedAuditChain,
 } = require('../utils/auditLogger');
 
 const router = express.Router();
@@ -511,6 +512,28 @@ router.get('/verify', requireAuth, requireAdmin, async (req, res, next) => {
     const result = await verifyAuditChain({
       verifierUser: req.user,
       persistCheckpointResult: true,
+    });
+    return res.status(result.valid ? 200 : 409).json(result);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// GET /api/audit-logs/verify-scoped (Authenticated owner/user cryptographic verification)
+router.get('/verify-scoped', requireAuth, async (req, res, next) => {
+  try {
+    if (req.user.role === 'admin') {
+      const result = await verifyAuditChain({
+        verifierUser: req.user,
+        persistCheckpointResult: true,
+      });
+      return res.status(result.valid ? 200 : 409).json(result);
+    }
+
+    const { scopeQuery } = await getAuthorizedScope(req.user);
+    const result = await verifyScopedAuditChain({
+      scopeQuery,
+      verifierUser: req.user,
     });
     return res.status(result.valid ? 200 : 409).json(result);
   } catch (err) {
