@@ -339,7 +339,7 @@ export default function DashboardPage({ user, onLoggedOut, onOpenAuditDocs }) {
   const headerMeta = PAGE_HEADERS[activeTab] || PAGE_HEADERS['my-documents'];
 
   return (
-    <div className="h-dvh w-full flex overflow-hidden bg-[#EAF2FA] text-[#102A43]">
+    <div className="h-dvh w-full flex overflow-hidden bg-[#EAF2FA]/85 backdrop-blur-[1px] text-[#102A43]">
       <DashboardSidebar
         activeTab={activeTab}
         onSelectTab={handleTabChange}
