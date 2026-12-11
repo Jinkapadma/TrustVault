@@ -38,7 +38,7 @@ export default function HomeSection({
     <section
       id="home-section"
       aria-label="TrustVault Home"
-      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 trustvault-hero-bg overflow-hidden flex flex-col justify-center py-8 pb-20 sm:py-12 sm:pb-28"
+      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-transparent overflow-hidden flex flex-col justify-center py-8 pb-20 sm:py-12 sm:pb-28"
     >
       <WaveBackground />
 

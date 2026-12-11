@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import AuthLandingPage from './pages/AuthLandingPage';
 import DashboardPage from './pages/DashboardPage';
 import AuditDocsView from './components/AuditDocsView';
+import VantaBirdsBackground from './components/VantaBirdsBackground';
 import { ShieldMark } from './components/TrustVaultLogo';
 import { fetchCurrentUser, fetchCsrfToken } from './services/api';
 
@@ -77,18 +78,6 @@ export default function App() {
     await fetchCsrfToken(true).catch(() => null);
   };
 
-  if (isCheckingSession) {
-    return (
-      <div className="min-h-screen trustvault-hero-bg flex flex-col items-center justify-center gap-4 px-4">
-        <ShieldMark className="w-14 h-14" />
-        <div className="flex items-center gap-2 text-sm font-medium text-[#0B2240]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#17968B]" />
-          <span>Verifying secure session...</span>
-        </div>
-      </div>
-    );
-  }
-
   const openAuditDocs = () => {
     setShowAuditDocs(true);
     if (window.location.pathname !== '/docs/audit') {
@@ -104,20 +93,31 @@ export default function App() {
     }
   };
 
-  if (showAuditDocs) {
-    return <AuditDocsView onBack={closeAuditDocs} />;
-  }
-
-  if (user) {
-    return (
-      <DashboardPage
-        user={user}
-        onLoggedOut={handleLoggedOut}
-        onOpenAuditDocs={openAuditDocs}
-      />
-    );
-  }
-
-  return <AuthLandingPage onAuthSuccess={handleAuthSuccess} />;
+  return (
+    <div className="relative min-h-screen trustvault-hero-bg">
+      <VantaBirdsBackground />
+      <div className="relative z-10 min-h-screen">
+        {isCheckingSession ? (
+          <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4">
+            <ShieldMark className="w-14 h-14" />
+            <div className="flex items-center gap-2 text-sm font-medium text-[#0B2240]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#17968B]" />
+              <span>Verifying secure session...</span>
+            </div>
+          </div>
+        ) : showAuditDocs ? (
+          <AuditDocsView onBack={closeAuditDocs} />
+        ) : user ? (
+          <DashboardPage
+            user={user}
+            onLoggedOut={handleLoggedOut}
+            onOpenAuditDocs={openAuditDocs}
+          />
+        ) : (
+          <AuthLandingPage onAuthSuccess={handleAuthSuccess} />
+        )}
+      </div>
+    </div>
+  );
 }
 

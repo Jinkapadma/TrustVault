@@ -112,7 +112,7 @@ export default function AuthLandingPage({ onAuthSuccess }) {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#F4F8FC]">
+    <div className="min-h-screen w-full flex flex-col bg-transparent">
       <Navbar
         user={null}
         activeSection={activeSection}

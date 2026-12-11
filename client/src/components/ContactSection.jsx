@@ -45,7 +45,7 @@ export default function ContactSection({ isVisible = true }) {
     <section
       id="contact-section"
       aria-label="Contact TrustVault"
-      className="relative w-full min-h-[calc(100vh-14rem)] scroll-mt-16 trustvault-hero-bg border-t border-slate-200/80 flex flex-col justify-center py-14 sm:py-16 px-4 sm:px-6 lg:px-10"
+      className="relative w-full min-h-[calc(100vh-14rem)] scroll-mt-16 bg-[#EAF2FA]/60 backdrop-blur-[1px] border-t border-slate-200/80 flex flex-col justify-center py-14 sm:py-16 px-4 sm:px-6 lg:px-10"
     >
       <div
         className={`tv-reveal ${

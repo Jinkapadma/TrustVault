@@ -10,7 +10,7 @@ import {
 
 export default function AuditDocsView({ onBack }) {
   return (
-    <div className="min-h-screen bg-[#EAF2FA] text-[#102A43] py-8 px-4 sm:px-6 lg:px-10">
+    <div className="min-h-screen bg-[#EAF2FA]/80 text-[#102A43] py-8 px-4 sm:px-6 lg:px-10">
       <div className="max-w-4xl mx-auto flex flex-col gap-6">
         <div>
           <button

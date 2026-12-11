@@ -85,7 +85,7 @@ export default function AboutSection({ isVisible = true, onBackToHome }) {
     <section
       id="about-section"
       aria-label="About TrustVault"
-      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-[#F8FAFC] border-t border-slate-200/80 flex flex-col justify-center py-12 sm:py-16 px-4 sm:px-6 lg:px-10"
+      className="relative w-full min-h-[calc(100vh-4rem)] scroll-mt-16 bg-[#F8FAFC]/75 backdrop-blur-[1px] border-t border-slate-200/80 flex flex-col justify-center py-12 sm:py-16 px-4 sm:px-6 lg:px-10"
     >
       <div
         className={`tv-reveal ${
